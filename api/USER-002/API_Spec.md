@@ -1,9 +1,5 @@
 # API Specification — Giải tán đội & quy tắc xoá tài khoản đội trưởng
 
-<!-- File này được publish cho FE (ADR-0010). Viết theo design-standards.md §11:
-     không tên class/bảng/cột/migration/transaction/khoá/số truy vấn; không trỏ Component_Class_Design.md,
-     Processing_Flow.md, docs/database/. Chi tiết nội bộ BE ghi ở hai file đó.
-     Số mục §2.1a, §2.4, §2.5, §4 được tài liệu khác trỏ tới — giữ nguyên khi sửa. -->
 
 | Mục | Giá trị |
 |---|---|

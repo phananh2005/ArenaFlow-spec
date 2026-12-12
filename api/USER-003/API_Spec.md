@@ -1,9 +1,5 @@
 # API Specification — Tra cứu cho người dùng
 
-<!-- File này được publish cho FE (ADR-0010). Viết theo design-standards.md §11:
-     không tên class/bảng/cột/migration/transaction/khoá/số truy vấn; không trỏ Component_Class_Design.md,
-     Processing_Flow.md, docs/database/. Chi tiết nội bộ BE ghi ở hai file đó.
-     Số mục §2.1–§2.5 được USER-001 / USER-002 trỏ tới — giữ nguyên khi sửa. -->
 
 | Mục | Giá trị |
 |---|---|
