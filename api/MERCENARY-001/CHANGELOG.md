@@ -1,5 +1,21 @@
 # CHANGELOG — MERCENARY-001 Tuyển mercenary, ứng tuyển, chat theo đơn, uy tín cá nhân
 
+## [v3.1] — 2026-12-12
+
+**Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Làm rõ thứ tự lỗi và quy tắc giờ khi sửa giờ trận ngoài (2.31) và cập nhật tài liệu nội bộ BE cho khớp code sau khi triển khai.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | `API_Spec.md` 2.31 — bảng lỗi | Sửa | Một dòng `400 VALIDATION_ERROR` đầu bảng cho mọi lỗi field → tách hai dòng: lỗi của từng field vẫn kiểm đầu tiên; lỗi cặp giờ sau khi áp thay đổi (bắt đầu quá sớm, kết thúc không sau bắt đầu, quá dài) kiểm **sau** `MERCENARY_004` và **trước** `MERCENARY_013` | Kiểm cặp giờ cần giờ hiện tại và giờ đang lưu của trận, nên chạy sau khi đọc trận (user chốt 2026-12-12) | Không cần đổi: cùng mã `400 VALIDATION_ERROR`, lỗi vẫn gắn `startsAt` / `endsAt` |
+| 2 | `API_Spec.md` 2.31 — mô tả request, bảng lỗi; §3.4 dòng `SCHEDULED` trước giờ bắt đầu | Bổ sung | Chưa nói rõ → ghi rõ: có đổi giờ thì quy tắc giờ kiểm trên cặp giờ sau khi áp thay đổi (field không gửi lấy giá trị đang lưu); trong giờ cuối trước giờ bắt đầu, chỉ sửa `endsAt` → `400 VALIDATION_ERROR` gắn `startsAt` | Làm rõ hành vi hiện có (không đổi hành vi; user chốt 2026-12-12) | Trong giờ cuối trước giờ bắt đầu, muốn đổi giờ thì gửi kèm `startsAt` mới ≥ hiện tại + 1 giờ; hiện lỗi `startsAt` nếu nhận 400 |
+| 3 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE theo code đã triển khai, không ảnh hưởng FE | Đối chiếu code với thiết kế sau khi triển khai | Không |
+| 4 | Header 3 tài liệu thiết kế MERCENARY-001 | Ghi nhận | v3.0 → v3.1 | Đánh phiên bản theo entry này | Không |
+
+### Ảnh hưởng
+- API contract MERCENARY-001: không đổi endpoint, field, mã lỗi.
+
 ## [v3.0] — 2026-11-21
 
 **Type:** MAJOR (đổi định dạng mọi giá trị thời gian: bỏ `Z`/offset, giá trị theo giờ Việt Nam) · **Tóm tắt:** Thời gian theo giờ Việt Nam, không kèm múi giờ (SYSTEM-002).

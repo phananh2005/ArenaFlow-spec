@@ -11,7 +11,7 @@
 | Repo | ArenaFlow-be |
 | Quy ước áp dụng | `api-convention.md` (envelope, phân trang offset / con trỏ, định dạng lỗi, kiểu dữ liệu); quy ước chung USER-001 `API_Spec.md` §1.1, §1.2 và MATCH-001 `API_Spec.md` §1.1; kèo, trạng thái kèo, mã `MATCH_*`: MATCH-001 `API_Spec.md`; cuộc trò chuyện (2.14–2.17 = MATCH-001 2.19, 2.16, 2.17, 2.18), kênh realtime, mã `CHAT_*`: MATCH-001 `API_Spec.md` §1.7, §4.4, §4.5, §5; report / tranh chấp / uy tín đội, mã `RATING_*`/`REPORT_*`/`DISPUTE_*`: REPUTATION-001 `API_Spec.md`; mã `TEAM_*`, `USER_*`, `AUTH_*`: USER-001/USER-002 `API_Spec.md`; hiển thị user đã xoá: ADR-0002 (Sửa đổi 2026-11-12) |
 | Spec nghiệp vụ | `docs/agent/business-spec/SYSTEM-001/` (v1.10; mercenary theo v1.9, cập nhật 2026-11-14) — UC-ME01..ME09 (gồm UC-ME01 A1 trận ngoài hệ thống), UC-U03; BR-ME01..BR-ME19, BR-V11, BC-ME01..ME05; Business_Rules §2.4, §2.5, §3.1–§3.3, §5.1, §5.2, §5.5, §6, §8.2; AC-ME01..ME11; BR-R01..R10, BR-N01, BR-N03; Scenario 7 |
-| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-13 · v1.0 (baseline) · hiện tại **v3.0** (solution-architect · 2026-11-21) — lịch sử thay đổi: `CHANGELOG.md` |
+| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-13 · v1.0 (baseline) · hiện tại **v3.1** (developer · 2026-12-12) — lịch sử thay đổi: `CHANGELOG.md` |
 
 ## 1. Tổng quan
 
@@ -1584,7 +1584,7 @@ Tin tuyển của trận ngoài: 2.2 (lọc theo đội; phần tử có `match.
 { "startsAt": "2026-11-20T19:00:00", "endsAt": "2026-11-20T20:30:00" }
 ```
 
-Gửi trùng giá trị hiện tại không tính là thay đổi. Đổi sân → sân mới được tính là "được chọn" (BC-V05); sân cũ giữ nguyên `lastSelectedAt`. Tin tuyển của trận hiển thị giờ / sân mới ngay.
+Gửi trùng giá trị hiện tại không tính là thay đổi. Có đổi giờ → quy tắc giờ của 2.28 kiểm trên cặp giờ **sau khi áp thay đổi** (field không gửi lấy giá trị đang lưu): `startsAt` sau khi áp phải ≥ hiện tại + 1 giờ. Vì vậy trong giờ cuối trước giờ bắt đầu, chỉ sửa `endsAt` sẽ nhận `400 VALIDATION_ERROR` gắn `startsAt`; muốn đổi giờ lúc này phải gửi kèm `startsAt` mới ≥ hiện tại + 1 giờ. Đổi sân → sân mới được tính là "được chọn" (BC-V05); sân cũ giữ nguyên `lastSelectedAt`. Tin tuyển của trận hiển thị giờ / sân mới ngay.
 
 **Response 200** — Trận ngoài (§4.12) sau khi sửa.
 
@@ -1592,13 +1592,14 @@ Gửi trùng giá trị hiện tại không tính là thay đổi. Đổi sân �
 
 | HTTP | Mã | Khi nào | FE nên làm gì |
 |---|---|---|---|
-| 400 | `VALIDATION_ERROR` | Field sai ràng buộc | Hiện lỗi cạnh field |
+| 400 | `VALIDATION_ERROR` | Từng field sai ràng buộc (vd `opponentName` > 100 ký tự) | Hiện lỗi cạnh field |
 | 404 | `MERCENARY_024` | Không có trận ngoài | Quay lại |
 | 422 | `TEAM_016` | Đội đã giải tán | Hiện message |
 | 422 | `TEAM_015` | Đội đang tạm ngưng | Hiện message |
 | 403 | `TEAM_002` | Không phải đội trưởng | Ẩn nút |
 | 422 | `MERCENARY_004` | Trận ngoài đã huỷ hoặc đã kết thúc | Tải lại 2.30 |
-| 422 | `MERCENARY_013` | Đổi sân / giờ / trình độ khi trận đã bắt đầu | Chỉ cho sửa tên đối thủ |
+| 400 | `VALIDATION_ERROR` | Có đổi giờ và cặp giờ sau khi áp thay đổi sai quy tắc của 2.28 (`startsAt` sau khi áp < hiện tại + 1 giờ — kể cả khi chỉ đổi `endsAt` và giữ `startsAt` đang lưu; kết thúc không sau bắt đầu; quá dài); lỗi gắn `startsAt` / `endsAt` | Hiện lỗi cạnh ô giờ |
+| 422 | `MERCENARY_013` | Đổi sân / giờ / trình độ khi trận đã bắt đầu (nếu `startsAt` sau khi áp sai quy tắc giờ thì nhận `400` ở dòng trên trước) | Chỉ cho sửa tên đối thủ |
 | 409 | `MERCENARY_025` | Đổi sân / giờ / trình độ khi đã có mercenary được duyệt | Tải lại 2.30; khoá các ô đó |
 | 404 | `VENUE_001` | Không có địa điểm mới | Chọn lại |
 | 422 | `VENUE_002` | Địa điểm mới đã ngừng hoạt động | Chọn sân khác |
@@ -1706,7 +1707,7 @@ Kèo của tin: chỉ tạo tin khi kèo `CONFIRMED` và chưa tới giờ kết
 
 | Trận ngoài | Đội trưởng của đội khai báo | Người khác |
 |---|---|---|
-| `SCHEDULED`, trước giờ bắt đầu | Xem (2.30), sửa (2.31 — sân / giờ / trình độ chỉ khi chưa có mercenary được duyệt), huỷ (2.32), thêm vị trí (2.33); thao tác tin như §3.1 | Xem qua tin (2.4), ứng tuyển (2.7) |
+| `SCHEDULED`, trước giờ bắt đầu | Xem (2.30), sửa (2.31 — sân / giờ / trình độ chỉ khi chưa có mercenary được duyệt; giờ: trong giờ cuối trước giờ bắt đầu phải gửi kèm `startsAt` mới ≥ hiện tại + 1 giờ), huỷ (2.32), thêm vị trí (2.33); thao tác tin như §3.1 | Xem qua tin (2.4), ứng tuyển (2.7) |
 | `SCHEDULED`, từ giờ bắt đầu tới giờ kết thúc | Xem, sửa tên đối thủ (không huỷ — `MERCENARY_013`); tin như §3.1 dòng "từ giờ bắt đầu" | Xem qua tin |
 | `SCHEDULED`, đã qua giờ kết thúc | Xem; đánh giá / report mercenary của đơn (2.18, 2.20) | Mercenary: đánh giá / report đội |
 | `CANCELLED` | Xem | Xem; chat đơn đã duyệt (§1.7) |
