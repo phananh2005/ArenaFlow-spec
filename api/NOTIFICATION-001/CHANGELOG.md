@@ -1,5 +1,19 @@
 # CHANGELOG — NOTIFICATION-001 Thông báo in-app
 
+## [v2.1] — 2026-12-15
+
+**Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message, frame realtime) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE theo code khi tích hợp, không ảnh hưởng FE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ thiết kế với code sau khi tích hợp với MATCH-001, MATCH-002, REPUTATION-001, MERCENARY-001, SYSTEM-002 | Không |
+| 2 | Header 3 tài liệu thiết kế NOTIFICATION-001 | Ghi nhận | v2.0 → v2.1 | Đồng bộ phiên bản | Không |
+
+### Ảnh hưởng
+- API contract NOTIFICATION-001: không đổi. Cùng đợt: MATCH-001 v3.3, MERCENARY-001 v3.2 (tài liệu nội bộ BE).
+
 ## [v2.0] — 2026-11-21
 
 **Type:** MAJOR (đổi định dạng mọi giá trị thời gian: bỏ `Z`/offset, giá trị theo giờ Việt Nam) · **Tóm tắt:** Thời gian theo giờ Việt Nam, không kèm múi giờ (SYSTEM-002).

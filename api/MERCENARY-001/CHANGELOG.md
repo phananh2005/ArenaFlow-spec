@@ -1,5 +1,19 @@
 # CHANGELOG — MERCENARY-001 Tuyển mercenary, ứng tuyển, chat theo đơn, uy tín cá nhân
 
+## [v3.2] — 2026-12-15
+
+**Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message, frame realtime) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với code khi tích hợp NOTIFICATION-001 | Không |
+| 2 | Header 3 tài liệu thiết kế MERCENARY-001 | Ghi nhận | v3.1 → v3.2 | Đồng bộ phiên bản | Không |
+
+### Ảnh hưởng
+- API contract MERCENARY-001: không đổi. Cùng đợt: MATCH-001 v3.3, NOTIFICATION-001 v2.1.
+
 ## [v3.1] — 2026-12-12
 
 **Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Làm rõ thứ tự lỗi và quy tắc giờ khi sửa giờ trận ngoài (2.31) và cập nhật tài liệu nội bộ BE cho khớp code sau khi triển khai.

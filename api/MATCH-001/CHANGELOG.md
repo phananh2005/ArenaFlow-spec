@@ -1,5 +1,19 @@
 # CHANGELOG — MATCH-001 Kèo (luồng A, luồng B) & vòng đời kèo
 
+## [v3.3] — 2026-12-15
+
+**Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message, frame realtime) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với code khi tích hợp NOTIFICATION-001 | Không |
+| 2 | Header 3 tài liệu thiết kế MATCH-001 | Ghi nhận | v3.2 → v3.3 | Đồng bộ phiên bản | Không |
+
+### Ảnh hưởng
+- API contract MATCH-001: không đổi. Cùng đợt: NOTIFICATION-001 v2.1, MERCENARY-001 v3.2.
+
 ## [v3.2] — 2026-11-25
 
 **Type:** MINOR (không đổi endpoint, field, shape response, mã thành công; 2.1 hết điều kiện tạm `422 MATCH_016` đã báo trước ở §1 từ v2.4; message `expiresAt` đổi chữ, thêm một message; 2.4 trả `400` thay vì lỗi hệ thống khi `customItems` có phần tử `null`) · **Tóm tắt:** Luồng B mở cùng bản phát hành MATCH-002 — 2.1 nhận `type = NEED_VENUE`; ghi rõ lỗi kiểm tra dữ liệu của 2.1 và 2.4.
