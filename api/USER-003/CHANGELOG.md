@@ -1,5 +1,19 @@
 # CHANGELOG — USER-003 Tra cứu cho người dùng
 
+## [v2.1] — 2026-12-16
+
+**Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message, header) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE theo code khi tích hợp, không ảnh hưởng FE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ thiết kế với code sau tích hợp và review code | Không |
+| 2 | Header 3 tài liệu thiết kế USER-003 | Ghi nhận | v2.0 → v2.1 | Đồng bộ phiên bản | Không |
+
+### Ảnh hưởng
+- API contract USER-003: không đổi. Cùng đợt: ADR-0016 (cập nhật, còn `Proposed`), USER-001 v5.4 (tài liệu nội bộ BE).
+
 ## [v2.0] — 2026-11-21
 
 **Type:** MAJOR (đổi định dạng mọi giá trị thời gian: bỏ `Z`/offset, giá trị theo giờ Việt Nam) · **Tóm tắt:** Thời gian theo giờ Việt Nam, không kèm múi giờ (SYSTEM-002).

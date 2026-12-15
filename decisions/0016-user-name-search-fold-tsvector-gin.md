@@ -22,6 +22,7 @@ Chúng tôi sẽ tìm theo tên bằng **khớp đầu từ** trên một `tsvec
 3. **Truy vấn:** `user_name_search_vector(display_name) @@ to_tsquery('simple', :tsQuery)` với `:tsQuery = 'w1:* & w2:* …'` (mỗi từ nhập khớp **đầu một từ** trong tên). Tham số bind, không ghép chuỗi.
 4. **BE chuẩn hoá chuỗi nhập qua DB** (`SELECT user_name_fold(:q)`) rồi chỉ giữ token `^[a-z0-9]+$` trước khi dựng `tsQuery` — không giữ bản sao bảng ký tự trong Java, ký tự cú pháp tsquery không lọt vào. Tốn 1 câu SQL không đọc bảng; nhánh tên vừa bằng N_LIST = 4.
 5. Thứ tự gợi ý: tên (đã chuẩn hoá) bắt đầu bằng chuỗi nhập trước (`starts_with`), rồi `display_name COLLATE "vi-VN-x-icu"`, rồi id; `LIMIT 21`.
+6. **Hai hàm dùng thân chuẩn SQL (`RETURN …`), không thân chuỗi `$$…$$`.** Từ PostgreSQL 17 (ghi chú phát hành, mục "Migration to Version 17": *Functions used by expression indexes and materialized views that need to reference non-default schemas must specify a search path during function creation*), `CREATE INDEX` / `ANALYZE` / `REINDEX` / `VACUUM` chạy hàm với `search_path` an toàn (`pg_catalog, pg_temp`). Thân chuỗi được phân tích lúc chạy → `user_name_search_vector` gọi tên ngắn `user_name_fold` (schema `public`) báo `function user_name_fold(text) does not exist` (đã tái hiện trên DB dev PostgreSQL 18.7: V12 fail khi bảng `"user"` có dữ liệu). Thân `RETURN` được phân tích lúc `CREATE FUNCTION` (gắn hàm theo OID) nên không phụ thuộc `search_path` lúc chạy. Áp cho mọi hàm SQL dùng trong index biểu thức / materialized view mà gọi hàm do repo tạo.
 
 **Phương án đã loại**
 - `ILIKE '%…%'` (khớp mọi vị trí — bản đầu của SRS Q-08): quét tuần tự cả bảng; không có index phù hợp.
@@ -29,6 +30,7 @@ Chúng tôi sẽ tìm theo tên bằng **khớp đầu từ** trên một `tsvec
 - `pg_bigm`: không có trên Neon.
 - Cột lưu sẵn tên chuẩn hoá (ghi ở Java khi đăng ký / sửa hồ sơ): thêm cột, sửa mọi luồng ghi `display_name`, bảng ký tự nằm ở Java.
 - Hằng bảng ký tự trong Java + test đối chiếu với hàm SQL: hai bản sao, test chỉ bắt lệch trên tập ký tự được liệt kê; tiết kiệm 1 câu SQL không đáng.
+- (Cho Quyết định 6) `SET search_path = public, pg_catalog` trên hàm: hàm có `SET` không inline được. Schema-qualify `public.user_name_fold` trong thân chuỗi: chạy được nhưng ghi cứng schema `public` vào thân hàm; không ghi phụ thuộc giữa hai hàm (xoá `user_name_fold` không bị chặn, đổi tên làm `user_name_search_vector` hỏng lúc chạy — thân `RETURN` chặn xoá và vẫn chạy sau khi đổi tên; đã kiểm trên DB dev 2026-12-16); khác cách viết hiện có của repo (mọi đối tượng ở schema mặc định, không schema-qualify).
 
 ## Hệ quả (Consequences)
 
@@ -40,7 +42,7 @@ Chúng tôi sẽ tìm theo tên bằng **khớp đầu từ** trên một `tsvec
 **Tiêu cực / đánh đổi**
 - **Đổi nghiệp vụ:** "an" không còn khớp "Lan" (chỉ khớp đầu từ) — SRS Q-08 / BR-U10 đã sửa theo (user chốt 2026-11-17).
 - **Chi phí sắp xếp khi nhiều người khớp:** GIN chỉ lọc tập khớp; `starts_with` + so ICU phải tính cho **mọi** dòng khớp trước `LIMIT`. Đo trên bảng tạm 200.000 tên dữ liệu lệch (40% họ Nguyễn): `nguyen:*` 80.016 dòng 485 ms; `van:*` 266 ms; `an:*` 105 ms; `nguyen:* & an:*` 49 ms. Chấp nhận cho MVP (user chốt M2 = A, 2026-11-17), kèm giới hạn thời gian 2 giây cho câu tìm và giới hạn 30 lần/phút mỗi người (USER-003 Component_Class_Design §4.5, §5.2).
-- **Thứ tự Flyway:** hàm + index nằm ở V12; Flyway không chạy out-of-order nên V12 chỉ áp sau V5–V11 (VENUE-001, SYSTEM-002 … NOTIFICATION-001) — code USER-003 đợi các mã đó.
+- **Thứ tự Flyway:** hàm + index nằm ở V12; Flyway không chạy out-of-order nên V12 chỉ áp sau V5–V11 (VENUE-001, SYSTEM-002 … NOTIFICATION-001).
 - **Sửa bảng ký tự** (vd thêm chữ có dấu ngoài tiếng Việt — hiện thành dấu cách) cần migration `CREATE OR REPLACE FUNCTION` **và** `REINDEX` index trong cùng migration.
 - Cập nhật `display_name` tốn thêm cập nhật index GIN (không đổi số câu SQL).
 
