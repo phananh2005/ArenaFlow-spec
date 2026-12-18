@@ -1,5 +1,19 @@
 # CHANGELOG — USER-003 Tra cứu cho người dùng
 
+## [v2.2] — 2026-12-16
+
+**Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message, header) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Ghi nhận các tài liệu đã đồng bộ sau khi phát hành | Không |
+| 2 | Header 3 tài liệu thiết kế USER-003 | Ghi nhận | v2.1 → v2.2 | Đồng bộ phiên bản | Không |
+
+### Ảnh hưởng
+- API contract USER-003: không đổi.
+
 ## [v2.1] — 2026-12-16
 
 **Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message, header) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE theo code khi tích hợp, không ảnh hưởng FE.

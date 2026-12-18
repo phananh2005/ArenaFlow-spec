@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Trạng thái** | Proposed |
+| **Trạng thái** | Accepted (chủ repo chốt 2026-12-16 sau khi USER-003 merge — PR #98; `Accepted` qua PR `docs/USER-003-post-merge`) |
 | **Ngày** | 2026-11-17 |
 | **Người quyết định** | Chủ repo (chốt D2 khi thiết kế USER-003, 2026-11-17) · solution-architect (đề xuất cách thực hiện) |
 | **Liên quan** | `docs/agent/design/USER-003/` (Component_Class_Design §1, §4.4, §5.2, §6) · SRS `docs/agent/business-spec/USER-003/` (BR-U10, Q-08) · VENUE-001 `Component_Class_Design.md` `[cần xác nhận #8]` (tìm `q` bằng `ILIKE` chưa có index) · [ADR-0008](0008-uuid-v7-primary-keys.md) (PostgreSQL ≥ 18) |
