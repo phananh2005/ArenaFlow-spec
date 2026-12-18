@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Trạng thái** | Proposed |
+| **Trạng thái** | Accepted (chủ repo chốt 2026-12-18 sau khi merge PR SYSTEM-003 #101) |
 | **Ngày** | 2026-12-16 |
 | **Người quyết định** | Chủ repo (chốt phạm vi, ngôn ngữ mặc định, quy tắc chọn ngôn ngữ ưu tiên — 2026-12-13/16; duyệt phương án kỹ thuật — 2026-12-16) · solution-architect (đề xuất) |
 | **Liên quan** | SRS `docs/agent/business-spec/SYSTEM-001/` v1.16 BC-S01, AC-S01 · `docs/agent/design/SYSTEM-003/` · [ADR-0014](0014-realtime-chat-stomp-websocket.md) (frame ERROR STOMP, giữ tiếng Việt) · [ADR-0010](0010-publish-fe-docs-to-spec-repo.md) (API_Spec publish cho FE) |
