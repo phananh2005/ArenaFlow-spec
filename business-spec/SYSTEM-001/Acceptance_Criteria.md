@@ -860,6 +860,28 @@
 
 ---
 
+### AC-S01: Ngôn ngữ thông báo lỗi (BC-S01)
+
+**Given:** User gửi một thao tác bị từ chối vì lý do nghiệp vụ (vd tìm người để mời bằng số điện thoại sai) và một thao tác thiếu trường bắt buộc (vd tạo đội không có tên)
+
+**When:** Ứng dụng gửi kèm lựa chọn ngôn ngữ như từng dòng dưới
+
+**Then:**
+
+| Ngôn ngữ ứng dụng gửi | Thông báo lỗi nghiệp vụ và lỗi theo trường |
+|---|---|
+| Không gửi | Tiếng Việt |
+| Tiếng Việt | Tiếng Việt |
+| Tiếng Anh (Mỹ) | Tiếng Anh |
+| Ưu tiên tiếng Pháp, rồi tiếng Anh | Tiếng Anh |
+| Chỉ tiếng Pháp | Tiếng Việt |
+
+- Mã nhận diện của lỗi giống nhau ở mọi dòng; chỉ phần thông báo đổi ngôn ngữ
+- Mọi lỗi của hệ thống đều có đủ bản tiếng Việt và tiếng Anh, cùng ý nghĩa
+- Thông báo lỗi theo trường khi không gửi ngôn ngữ là tiếng Việt (trước đây tiếng Anh)
+
+---
+
 ## 3. Non-Functional Acceptance Criteria
 
 ### 3.1. Performance

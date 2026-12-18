@@ -1,5 +1,20 @@
 # CHANGELOG — USER-001 User & Team Management
 
+## [v5.5] — 2026-12-17
+
+**Type:** MINOR (không đổi endpoint, field, mã lỗi của USER-001) · **Tóm tắt:** `validationErrors[].message` là câu hiển thị theo ngôn ngữ app chọn (SYSTEM-003).
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | `API_Spec.md` §1.2 (dòng dưới ví dụ `VALIDATION_ERROR`) | Sửa | "`validationErrors[].message` do bộ kiểm tra sinh, nội dung không cố định — FE … tự chọn câu hiển thị" → "`validationErrors[].message` là câu hiển thị theo ngôn ngữ app chọn (SYSTEM-003 `API_Spec.md` §1.4) — FE … hiện `message`, không so sánh câu chữ" | SYSTEM-003 BC-S01: câu lỗi theo `Accept-Language` (vi/en, mặc định vi) | Hiện `validationErrors[].message` cạnh ô nhập theo `field`, không tự viết câu |
+| 2 | Header 3 tài liệu thiết kế | Ghi nhận | v5.4 → v5.5 | Phiên bản ở header khớp entry mới nhất | Không |
+
+### Ảnh hưởng
+- API contract USER-001: không đổi endpoint, field, mã lỗi, HTTP status. Nội dung `validationErrors[].message` đổi từ câu tiếng Anh mặc định sang câu theo ngôn ngữ app chọn (SYSTEM-003 `API_Spec.md` §1.5).
+- Nghiệp vụ / SRS USER-001: không đổi.
+
 ## [v5.4] — 2026-12-16
 
 **Type:** MINOR (không đổi endpoint, field, mã lỗi, message của USER-001) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE cho USER-003, không ảnh hưởng FE.

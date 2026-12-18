@@ -451,6 +451,8 @@ Không tính: Match CONFIRMED chưa đá, EXPIRED, CANCELLED khi còn OPEN, CANC
 | BC-N03 | Thời điểm bắt đầu retention chat: khi Match chuyển sang COMPLETED, ARCHIVED, CANCELLED (tính từ lúc hủy) hoặc EXPIRED (tính từ lúc hết hạn — bổ sung 2026-11-11) |
 | BC-N04 | Mỗi cặp (kèo, đội tham gia) có tối đa một cuộc chat giữa hai đội (BR-N04) |
 | BC-N05 | Mỗi trận (Match hoặc trận ngoài hệ thống) có tối đa một lượt nhắc trước trận (BR-N13); mỗi trận ngoài hệ thống có tối đa một lượt nhắc mercenary đánh giá (BR-N14) |
+| **HỆ THỐNG** | |
+| BC-S01 | **Ngôn ngữ thông báo lỗi: tiếng Việt và tiếng Anh** (thêm 2026-12-16, user chốt — `SYSTEM-003`). Áp cho thông báo của **mọi lỗi** hệ thống trả cho ứng dụng và thông báo lỗi theo **từng trường nhập** (vd "không được để trống"). (1) Ứng dụng gửi kèm ngôn ngữ mong muốn, có thể là danh sách theo thứ tự ưu tiên; hệ thống dùng ngôn ngữ **được hỗ trợ và ưu tiên nhất** trong danh sách — biến thể vùng tính theo ngôn ngữ gốc (Anh–Mỹ → tiếng Anh, Việt–Việt Nam → tiếng Việt). Vd ưu tiên "Pháp, rồi Anh" → tiếng Anh. (2) Không gửi, hoặc danh sách không có tiếng Việt / tiếng Anh → **tiếng Việt**. (3) Mỗi lỗi có một mã nhận diện cố định, **không đổi theo ngôn ngữ** — ứng dụng xử lý theo mã, chỉ hiển thị phần thông báo. (4) Hai bản cùng ý nghĩa, không lộ chi tiết nội bộ. (5) Thay đổi so với trước: thông báo lỗi theo từng trường nhập trước đây là tiếng Anh, nay mặc định tiếng Việt. Ngoài phạm vi: thông báo lỗi của kênh cập nhật tức thời (chat, thông báo đang mở app) và nội dung thông báo trong app vẫn chỉ tiếng Việt |
 
 ---
 
