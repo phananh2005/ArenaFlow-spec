@@ -124,6 +124,15 @@ Accept: application/json
 }
 ```
 
+`message` theo ngôn ngữ app chọn — §4.5.
+
+### 4.5. Ngôn ngữ thông báo lỗi (`Accept-Language`)
+
+- App gửi header chuẩn `Accept-Language` để chọn ngôn ngữ của `error.message` và `error.validationErrors[].message`. Header không bắt buộc.
+- Ngôn ngữ hỗ trợ: `vi`, `en`, kể cả biến thể vùng (`vi-VN`, `en-US`, `en-GB`). Không gửi header, không có ngôn ngữ nào được hỗ trợ, hoặc header sai cú pháp → **tiếng Việt**.
+- Header có nhiều ngôn ngữ → chọn ngôn ngữ được hỗ trợ có ưu tiên (`q`) cao nhất. Quy tắc chi tiết và bảng ví dụ: `SYSTEM-003/API_Spec.md` §1.2.
+- `code`, `validationErrors[].field`, `details`, `timestamp`, `path`, HTTP status không đổi theo ngôn ngữ. FE xử lý lỗi theo `code`, chỉ dùng `message` để hiển thị.
+
 ---
 
 ## 5. HTTP Status Codes
@@ -390,11 +399,11 @@ Authorization: Bearer <JWT_TOKEN>
     "validationErrors": [
       {
         "field": "arenaName",
-        "message": "Tên sân không được để trống"
+        "message": "Không được để trống"
       },
       {
         "field": "pricePerHour",
-        "message": "Giá phải lớn hơn 0"
+        "message": "Phải lớn hơn 0"
       }
     ],
     "timestamp": "2026-11-01T14:00:00",
@@ -403,6 +412,7 @@ Authorization: Bearer <JWT_TOKEN>
 }
 ```
 
+- `validationErrors[].message` là câu chung theo loại ràng buộc, theo ngôn ngữ app chọn — §4.5.
 - Lỗi đọc JSON body (sai kiểu số / enum / UUID / ngày giờ, ngày giờ kèm offset): `field` = đường dẫn field (vd `"startsAt"`, `"timeOptions[0].startsAt"`); chỉ JSON sai cú pháp / thiếu body trả `"body"`. `message` giữ chung, không lộ chi tiết parser.
 
 ---
@@ -436,6 +446,7 @@ Cùng key → trả về resource đã tạo trước đó (không tạo duplica
 - [ ] Field names dùng camelCase
 - [ ] Thời gian theo §10: giờ Việt Nam, không `Z`/offset; request kèm offset → `400`
 - [ ] Error có `code` + `message` + `timestamp` + `path`
+- [ ] `message` lỗi theo `Accept-Language` (vi/en, mặc định vi) — §4.5
 - [ ] Pagination: offset (`page`, `pageSize`, `totalPages`, `totalItems`) hoặc cursor (`before`/`after`, `limit`, `items`, `hasMore`) — chọn đúng kiểu theo §7; không phân trang chỉ khi endpoint nằm trong bảng ngoại lệ §7
 - [ ] Auth dùng `Authorization: Bearer <token>`
 - [ ] Status code đúng (200/201/204/400/401/403/404/409/429/500); mã thành công theo tiêu chí B1–B4 / N1 (§5), có dòng trong bảng "Áp dụng cho endpoint hiện có"
