@@ -1,5 +1,20 @@
 # CHANGELOG — SYSTEM-002 Ngày giờ theo giờ Việt Nam, không kèm múi giờ
 
+## [v1.4] — 2026-12-21
+
+**Type:** MINOR (không đổi endpoint, field, mã lỗi, message, hành vi BE) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Ghi ngoại lệ ADR-0020 (tách migration DML / DDL, V1 chạy được trên DB trống) — tech-debt #23 | Không |
+| 2 | Header 3 tài liệu | Ghi nhận | v1.3 → v1.4 | Đánh phiên bản theo entry này | — |
+
+### Ảnh hưởng
+- API contract SYSTEM-002: không đổi.
+- Nghiệp vụ / SRS: không đổi.
+
 ## [v1.3] — 2026-12-19
 
 **Type:** MINOR (không đổi endpoint, field, mã lỗi, message, hành vi BE) · **Tóm tắt:** Ghi rõ hành vi đã có khi gửi `""` vào field `datetime` trong body (`400`) và khi để trống tham số `datetime` ở query (không lọc).
