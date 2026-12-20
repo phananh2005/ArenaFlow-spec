@@ -5,8 +5,8 @@
 | **Trạng thái** | Accepted (chủ repo chốt 2026-11-16) |
 | **Ngày** | 2026-11-09 |
 | **Người quyết định** | solution-architect (đề xuất) · chủ repo (chốt 2026-11-16) |
-| **Liên quan** | [ADR-0003](0003-optimistic-locking-strategy.md) (ngoại lệ có phạm vi — ADR-0003 Sửa đổi 2026-11-16) · [ADR-0007](0007-scoped-pessimistic-lock-for-account-deletion.md) §Phạm vi ngoại lệ · [ADR-0011](0011-domain-events-after-commit.md) · `docs/agent/design/MATCH-001/Processing_Flow.md` §3.13, §5 · `docs/agent/design/VENUE-001/Component_Class_Design.md` §12 #14 |
-| **Sửa đổi** | 2026-11-16 — việc "thêm mục `Sửa đổi` vào ADR-0003" ở §Cần theo dõi đã xong |
+| **Liên quan** | [ADR-0003](0003-optimistic-locking-strategy.md) (ngoại lệ có phạm vi — ADR-0003 Sửa đổi 2026-11-16) · [ADR-0007](0007-scoped-pessimistic-lock-for-account-deletion.md) §Phạm vi ngoại lệ · [ADR-0011](0011-domain-events-after-commit.md) · `docs/agent/design/MATCH-001/Processing_Flow.md` §3.13, §5 · `docs/agent/design/VENUE-001/Component_Class_Design.md` §12 #14 · `docs/agent/design/NOTIFICATION-001/Component_Class_Design.md` §5.2 · `docs/agent/design/MERCENARY-001/Processing_Flow.md` §3.12 |
+| **Sửa đổi** | 2026-11-16 — việc "thêm mục `Sửa đổi` vào ADR-0003" ở §Cần theo dõi đã xong · 2026-12-21 — claim và ghi trong một câu: lô chọn trong CTE `MATERIALIZED` (mục `Sửa đổi 2026-12-21` cuối file) |
 
 ## Bối cảnh (Context)
 - MATCH-001 cần job mỗi 5 phút: `OPEN` quá `expires_at` → `EXPIRED` (kèm yêu cầu `PENDING`), `CONFIRMED` quá `match_end_time` → `ARCHIVED`; mỗi kèo chuyển phải phát đúng một event (ADR-0011). Sau này: pairing (MATCH-002), tin tuyển (MERCENARY-001), retention (NOTIFICATION-001).
@@ -53,3 +53,14 @@ Chúng tôi cho **job chuyển trạng thái theo lô** dùng mẫu **claim → 
 
 - §Cần theo dõi "Khi ADR này Accepted: thêm mục `Sửa đổi` vào ADR-0003 trỏ tới đây" đã xong: ADR-0003 có mục "Sửa đổi 2026-11-16 — Job chuyển trạng thái theo lô claim bằng `SKIP LOCKED` (ADR-0012)".
 - Các mục khác của §Cần theo dõi vẫn hiệu lực.
+
+## Sửa đổi 2026-12-21 — Claim và ghi trong một câu: lô chọn trong CTE `MATERIALIZED`
+
+- **Bối cảnh:** Quyết định 1–2 claim và ghi bằng hai câu: id claim về Java rồi `UPDATE … WHERE id IN (:ids)`. Về sau một số job gộp thành **một** câu `UPDATE … RETURNING` / `DELETE` có lô khoá trong subquery: `… WHERE id IN (SELECT … LIMIT :n FOR … SKIP LOCKED)`. Với dạng này, planner có thể chọn nested loop và chạy lại subquery ở mỗi dòng ngoài; lần chạy lại bỏ qua dòng vừa ghi, khoá dòng kế tiếp → ghi quá `n` dòng. Đã tái hiện bằng test ép nested loop:
+  - `RetentionRepositoryTest.batchLimitsHoldWhenPlannerRescansTheBatch` (NOTIFICATION-001): lô 2 xoá 3 dòng.
+  - `BatchClaimLimitTest` (MERCENARY-001, tech-debt #16, 2026-12-19): `rejectOrphanPending`, `markGameCancelNotified` lô 2 sửa 3–4 dòng.
+- **Quyết định bổ sung:** job claim và ghi trong một câu **MUST** chọn + khoá lô trong CTE `WITH batch AS MATERIALIZED (SELECT … ORDER BY … LIMIT :n FOR NO KEY UPDATE [OF <bảng>] SKIP LOCKED)` (câu `DELETE` khoá `FOR UPDATE`), rồi `UPDATE … FROM batch` / `DELETE … USING batch`; **NEVER** `… WHERE id IN (SELECT … LIMIT … SKIP LOCKED)`. Đang áp: `RetentionRepository` (2 câu xoá), `MercenaryApplicationRepository#rejectOrphanPending`, `#markGameCancelNotified`.
+- Dạng hai câu của Quyết định 1–2 không bị ảnh hưởng: lô đã cố định ở Java trước câu ghi (`MatchRepository#claimDueForExpiry`, `MercenaryRecruitmentRepository#claimDue`…).
+- Câu ghi theo lô `IN (SELECT … LIMIT)` **không** khoá dòng (`VenueRepository#markStaleAlerted`, job không theo mẫu này — xem §Quyết định "Nhiều instance") giữ giới hạn khi ép nested loop (`BatchClaimLimitTest.markStaleAlertedHonoursLimitWhenPlannerRescansTheBatch`) → không đổi. [Inference — chưa đọc mã nguồn PostgreSQL] không có `FOR … SKIP LOCKED` thì subquery chạy lại đọc cùng snapshot của câu nên trả cùng các dòng.
+- Câu ghi một câu mới theo mẫu này **MUST** có test ép nested loop như `BatchClaimLimitTest`.
+- Quyết định 1–3 và phạm vi ngoại lệ ADR-0003 không đổi.
