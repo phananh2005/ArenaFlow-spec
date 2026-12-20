@@ -1,5 +1,19 @@
 # CHANGELOG — MATCH-001 Kèo (luồng A, luồng B) & vòng đời kèo
 
+## [v3.5] — 2026-12-21
+
+**Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với code (tái cấu trúc nội bộ) | Không |
+| 2 | Header 3 tài liệu thiết kế MATCH-001 | Ghi nhận | v3.4 → v3.5 | Đánh phiên bản theo entry này | Không |
+
+### Ảnh hưởng
+- API contract MATCH-001: không đổi.
+
 ## [v3.4] — 2026-12-20
 
 **Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
