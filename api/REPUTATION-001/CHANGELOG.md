@@ -1,5 +1,19 @@
 # CHANGELOG — REPUTATION-001 Đánh giá, report, tranh chấp & uy tín đội
 
+## [v2.5] — 2026-12-21
+
+**Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với code | Không |
+| 2 | Header 3 tài liệu thiết kế REPUTATION-001 | Ghi nhận | v2.4 → v2.5 | Đánh phiên bản theo entry này | Không |
+
+### Ảnh hưởng
+- API contract REPUTATION-001: không đổi.
+
 ## [v2.4] — 2026-12-21
 
 **Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
