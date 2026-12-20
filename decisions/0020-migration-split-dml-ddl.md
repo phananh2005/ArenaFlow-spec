@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Trạng thái** | Proposed |
+| **Trạng thái** | Accepted (chủ repo chốt 2026-12-21) |
 | **Ngày** | 2026-12-20 |
-| **Người quyết định** | Chủ repo (chốt tách DML / DDL và cách dựng lại DB dev, chạy lại Flyway từ V1 — 2026-12-19; chốt quy ước tên `seed_` / `backfill_` và giữ cấu hình Flyway mặc định — 2026-12-20) · developer (đề xuất) |
+| **Người quyết định** | Chủ repo (chốt tách DML / DDL và cách dựng lại DB dev, chạy lại Flyway từ V1 — 2026-12-19; chốt quy ước tên `seed_` / `backfill_` và giữ cấu hình Flyway mặc định — 2026-12-20; chốt `Accepted` sau khi Render chạy bản mới — 2026-12-21) · developer (đề xuất) |
 | **Liên quan** | Tech-debt #17 (SYSTEM-002) · [ADR-0017](0017-vietnam-local-datetime.md) (Quyết định 5 "giữ V1–V5", phương án loại "Sửa V1–V5") · [ADR-0008](0008-uuid-v7-primary-keys.md) (id UUID v7; seed id cố định đã có ở `V3__seed_administrative_unit.sql`) · [ADR-0016](0016-user-name-search-fold-tsvector-gin.md) (V12) · `docs/agent/design/SYSTEM-002/Component_Class_Design.md` §7 quy tắc 4 · §5.1 của `docs/agent/design/{VENUE-001,REPUTATION-001,MATCH-001,MATCH-002}/Component_Class_Design.md` · `docs/database/schema-design.md` |
 
 ## Bối cảnh (Context)
@@ -55,6 +55,9 @@ Chúng tôi sẽ:
 - Hàm có lệnh DML của quyết định 1 (`INSERT` / `UPDATE` / `DELETE` / `MERGE` / `TRUNCATE`) đứng đầu dòng trong thân — hàm SQL `BEGIN ATOMIC … END` (`convention-backend.md` §5.1), hoặc hàm PL/pgSQL `AS $$ … $$` kể cả hàm trigger — bị test bắt nhầm thành DML (khớp cả regex DML lẫn DDL), dù file là DDL hợp lệ theo quyết định 1 → khi gặp, thu hẹp regex (bỏ qua thân hàm), không đổi quy tắc.
 
 ## Điều kiện triển khai (chặn merge / deploy, không chặn code)
+
+Đã làm bước 1–3: sao lưu Neon branch `backup-before-adr0020-2026-12-20` (2026-12-20); dựng lại schema `public` của `arenaflow`, Flyway áp `1.0` → `12`, toàn bộ test PASS (2026-12-20); PR #104 merge, Render chạy bản mới (chủ repo xác nhận 2026-12-21).
+
 1. Sao lưu DB dev: tạo Neon branch từ `main`.
 2. Dựng lại schema `public` của database `arenaflow` (branch `main`), rồi chạy Flyway bằng code của PR này; chạy toàn bộ test trên DB đó.
 3. Merge PR vào `main`, rồi deploy Render. Trong khoảng giữa bước 2 và bước 3, app Render (đang chạy code `main` cũ) sẽ lỗi Flyway validate nếu khởi động lại. Thứ tự và thời điểm làm bước 2, 3 `[cần xác nhận]`.
@@ -62,6 +65,8 @@ Chúng tôi sẽ:
 5. Máy đã build trước khi đổi tên phải chạy `./mvnw clean` một lần: Maven không xoá file cũ (`V1__…`) trong `api/target/classes`. Triệu chứng đã thấy 2026-12-20: `MigrationDmlDdlSeparationTest.clusterHeadIsNumberedZero` fail, liệt kê 5 file tên cũ. [Inference] Flyway cũng sẽ thấy hai migration cùng version (1 và 1.0) và dừng. Build mới hoàn toàn (vd Render) không bị.
 
 ## Sửa đổi đề xuất cho ADR / tài liệu khác (áp khi ADR này `Accepted` **và** PR tách migration đã merge)
+
+Đã áp 2026-12-21 cùng PR chuyển ADR này sang `Accepted`: ADR-0017, ADR-0008 (mục `Sửa đổi 2026-12-21 — …`), `docs/database/schema-design.md`. `convention-backend.md` §5.2 đã áp ở PR #105. SYSTEM-002 và MERCENARY-001 `Component_Class_Design.md` chưa áp (tech-debt #23).
 
 | Đích | Trạng thái đích | Sửa |
 |---|---|---|

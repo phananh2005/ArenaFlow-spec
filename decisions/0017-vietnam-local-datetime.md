@@ -5,8 +5,8 @@
 | **Trạng thái** | Accepted (chủ repo chốt 2026-11-21) |
 | **Ngày** | 2026-11-21 |
 | **Người quyết định** | Chủ repo (chốt kiểu dữ liệu, giờ Việt Nam, JSON không offset, migration V6 — 2026-11-20/21; chốt ngoại lệ epoch, từ chối offset, thứ tự phát hành, số migration — 2026-11-21) · solution-architect (đề xuất cách thực hiện) |
-| **Liên quan** | SRS `docs/agent/business-spec/SYSTEM-001/` v1.13 BC-M05 · `docs/agent/design/SYSTEM-002/` · [ADR-0011](0011-domain-events-after-commit.md) (`occurredAt` — Sửa đổi 2026-11-21) · [ADR-0013](0013-reputation-columns-atomic-update.md), [ADR-0014](0014-realtime-chat-stomp-websocket.md), [ADR-0016](0016-user-name-search-fold-tsvector-gin.md) (số migration) · [ADR-0001](0001-jwt-authentication-strategy.md), [ADR-0008](0008-uuid-v7-primary-keys.md), [ADR-0009](0009-cloudinary-signed-direct-upload.md) (giá trị epoch giữ nguyên) · Quyết định 3, 6 thay bởi [ADR-0018](0018-jvm-time-zone-as-single-clock-source.md) |
-| **Sửa đổi** | 2026-11-23 — Quyết định 3, 6 hết hiệu lực, thay bởi ADR-0018 (mục `Sửa đổi 2026-11-23` cuối file) |
+| **Liên quan** | SRS `docs/agent/business-spec/SYSTEM-001/` v1.13 BC-M05 · `docs/agent/design/SYSTEM-002/` · [ADR-0011](0011-domain-events-after-commit.md) (`occurredAt` — Sửa đổi 2026-11-21) · [ADR-0013](0013-reputation-columns-atomic-update.md), [ADR-0014](0014-realtime-chat-stomp-websocket.md), [ADR-0016](0016-user-name-search-fold-tsvector-gin.md) (số migration) · [ADR-0001](0001-jwt-authentication-strategy.md), [ADR-0008](0008-uuid-v7-primary-keys.md), [ADR-0009](0009-cloudinary-signed-direct-upload.md) (giá trị epoch giữ nguyên) · Quyết định 3, 6 thay bởi [ADR-0018](0018-jvm-time-zone-as-single-clock-source.md) · [ADR-0020](0020-migration-split-dml-ddl.md) (ngoại lệ một lần: viết lại V1, V5) |
+| **Sửa đổi** | 2026-11-23 — Quyết định 3, 6 hết hiệu lực, thay bởi ADR-0018 (mục `Sửa đổi 2026-11-23` cuối file) · 2026-12-21 — ngoại lệ một lần cho Quyết định 5 "giữ V1–V5": viết lại V1, V5 theo ADR-0020 (mục `Sửa đổi 2026-12-21` cuối file) |
 
 ## Bối cảnh (Context)
 - SRS cũ: "lưu UTC trong DB, frontend đổi theo múi giờ thiết bị". Code đang dùng `OffsetDateTime` + cột `TIMESTAMPTZ`; response trộn `Z` (đọc qua projection) và `+07:00` (giá trị `OffsetDateTime.now()` theo JVM).
@@ -73,3 +73,11 @@ Chúng tôi sẽ:
 - **Hệ quả tích cực** "Mốc nghiệp vụ và cron theo giờ Việt Nam tường minh" thôi áp dụng — mốc nghiệp vụ và cron nay theo giờ Việt Nam khi JVM chạy `Asia/Ho_Chi_Minh` (ADR-0018); vế "test cố định `Clock` được" vẫn đúng.
 - **Cần theo dõi** "đổi tại biên tích hợp bằng `AppTime.ZONE`" → đổi bằng zone của bean `Clock`.
 - **Phương án đã loại** "`LocalDateTime.now()` theo JVM" nay được dùng lại, kèm điều kiện vận hành của ADR-0018 (quyết định 4–5: ghim timezone JVM ở mọi nơi chạy code, test chặn zone trong code).
+
+## Sửa đổi 2026-12-21 — Ngoại lệ một lần: viết lại V1, V5 (ADR-0020)
+
+**Bối cảnh.** Tech-debt #17: V1 seed `sport` không truyền `id` nên DB trống không chạy được Flyway từ V1; V5 trộn lệnh `UPDATE` backfill với DDL. [ADR-0020](0020-migration-split-dml-ddl.md) (`Accepted` 2026-12-21) tách DML và DDL ra file riêng và dựng lại DB dev.
+
+**Thay đổi hiệu lực** (thân ADR này giữ nguyên, đọc theo các điểm dưới):
+- **Quyết định 5** "giữ V1–V5" và **phương án đã loại** "Sửa V1–V5" có ngoại lệ một lần: V1 viết lại thành `V1_0__initial_schema.sql` → `V1_1__seed_sport.sql`; V5 viết lại thành `V5_0__venue_management.sql` → `V5_1__backfill_venue.sql` → `V5_2__venue_management_constraints.sql`. Schema cuối không đổi.
+- Migration mới vẫn không sửa file đã áp. Quyết định 1, 2, 4, 7 không đổi; Quyết định 3, 6 vẫn theo Sửa đổi 2026-11-23.
