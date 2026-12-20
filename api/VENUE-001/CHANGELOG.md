@@ -1,5 +1,19 @@
 # CHANGELOG — VENUE-001 Quản lý địa điểm sân
 
+## [v6.4] — 2026-12-21
+
+**Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với code (tái cấu trúc nội bộ) | Không |
+| 2 | Header 3 tài liệu thiết kế VENUE-001 | Ghi nhận | v6.3 → v6.4 | Đánh phiên bản theo entry này | Không |
+
+### Ảnh hưởng
+- API contract VENUE-001: không đổi.
+
 ## [v6.3] — 2026-12-20
 
 **Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.

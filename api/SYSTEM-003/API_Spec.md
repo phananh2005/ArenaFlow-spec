@@ -8,7 +8,7 @@
 | Repo | ArenaFlow-be |
 | Quy ước áp dụng | `api-convention.md` (envelope lỗi §4.4, mã lỗi §6, validation §11); [ADR-0019](../../decisions/0019-error-message-i18n-accept-language.md) |
 | Spec nghiệp vụ | `docs/agent/business-spec/SYSTEM-001/` (v1.16) — BC-S01 (Business_Rules §4), AC-S01 (Acceptance_Criteria) |
-| Tác giả / Ngày / Phiên bản | solution-architect · 2026-12-16 · v1.0 (baseline) · hiện tại **v1.0** |
+| Tác giả / Ngày / Phiên bản | solution-architect · 2026-12-16 · v1.0 (baseline) · hiện tại **v1.1** (developer · 2026-12-21) — lịch sử thay đổi: `CHANGELOG.md` |
 
 ## 1. Tổng quan
 
