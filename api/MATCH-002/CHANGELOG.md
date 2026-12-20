@@ -1,5 +1,19 @@
 # CHANGELOG — MATCH-002 Thương lượng ghép kèo luồng B (pairing) & chat
 
+## [v3.2] — 2026-12-20
+
+**Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với code (SYSTEM-002) | Không |
+| 2 | Header 3 tài liệu thiết kế MATCH-002 | Ghi nhận | v3.1 → v3.2 | Đánh phiên bản theo entry này | Không |
+
+### Ảnh hưởng
+- API contract MATCH-002: không đổi.
+
 ## [v3.1] — 2026-11-25
 
 **Type:** MINOR (không đổi endpoint, field, shape response, mã thành công, mã lỗi, frame; 2.6 ghi rõ cách xử lý chuỗi rỗng và phần tử `null`) · **Tóm tắt:** Đồng bộ thiết kế với code sau khi triển khai; 2.6 trả `400` thay vì lỗi hệ thống khi `customItems` có phần tử `null`.

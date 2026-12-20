@@ -1,5 +1,19 @@
 # CHANGELOG — USER-001 User & Team Management
 
+## [v5.6] — 2026-12-20
+
+**Type:** MINOR (không đổi endpoint, field, mã lỗi, message của USER-001) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với code (SYSTEM-002) | Không |
+| 2 | Header 3 tài liệu thiết kế USER-001 | Ghi nhận | v5.5 → v5.6 | Đánh phiên bản theo entry này | Không |
+
+### Ảnh hưởng
+- API contract USER-001: không đổi.
+
 ## [v5.5] — 2026-12-17
 
 **Type:** MINOR (không đổi endpoint, field, mã lỗi của USER-001) · **Tóm tắt:** `validationErrors[].message` là câu hiển thị theo ngôn ngữ app chọn (SYSTEM-003).
