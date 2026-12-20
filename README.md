@@ -14,7 +14,7 @@
 | NOTIFICATION-001 | [SRS trong SYSTEM-001](business-spec/SYSTEM-001/) | [API_Spec](api/NOTIFICATION-001/API_Spec.md) | v2.1 | [CHANGELOG](api/NOTIFICATION-001/CHANGELOG.md) |
 | REPUTATION-001 | [SRS trong SYSTEM-001](business-spec/SYSTEM-001/) | [API_Spec](api/REPUTATION-001/API_Spec.md) | v2.3 | [CHANGELOG](api/REPUTATION-001/CHANGELOG.md) |
 | SYSTEM-001 | [SRS](business-spec/SYSTEM-001/) | — | — | — |
-| SYSTEM-002 | [SRS trong SYSTEM-001](business-spec/SYSTEM-001/) | [API_Spec](api/SYSTEM-002/API_Spec.md) | v1.2 | [CHANGELOG](api/SYSTEM-002/CHANGELOG.md) |
+| SYSTEM-002 | [SRS trong SYSTEM-001](business-spec/SYSTEM-001/) | [API_Spec](api/SYSTEM-002/API_Spec.md) | v1.3 | [CHANGELOG](api/SYSTEM-002/CHANGELOG.md) |
 | SYSTEM-003 | [SRS trong SYSTEM-001](business-spec/SYSTEM-001/) | [API_Spec](api/SYSTEM-003/API_Spec.md) | v1.0 | — |
 | USER-001 | [SRS trong SYSTEM-001](business-spec/SYSTEM-001/) | [API_Spec](api/USER-001/API_Spec.md) | v5.6 | [CHANGELOG](api/USER-001/CHANGELOG.md) |
 | USER-002 | [SRS](business-spec/USER-002/) | [API_Spec](api/USER-002/API_Spec.md) | v4.0 | [CHANGELOG](api/USER-002/CHANGELOG.md) |

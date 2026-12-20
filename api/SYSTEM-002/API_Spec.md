@@ -8,7 +8,7 @@
 | Repo | ArenaFlow-be |
 | Quy ước áp dụng | `api-convention.md` (envelope, định dạng lỗi, kiểu dữ liệu); [ADR-0017](../../decisions/0017-vietnam-local-datetime.md) |
 | Spec nghiệp vụ | `docs/agent/business-spec/SYSTEM-001/` (v1.13) — BC-M05 (Business_Rules §4), Overview §ràng buộc |
-| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-21 · v1.0 (baseline) · hiện tại **v1.2** (developer · 2026-11-23) — lịch sử thay đổi: `CHANGELOG.md` |
+| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-21 · v1.0 (baseline) · hiện tại **v1.3** (developer · 2026-12-19) — lịch sử thay đổi: `CHANGELOG.md` |
 
 ## 1. Tổng quan
 
@@ -25,6 +25,8 @@ Thay đổi này áp cho **mọi endpoint** của mọi mã chức năng, kể c
 
 **Request** (body và query param):
 - Gửi `datetime` theo đúng định dạng trên, giờ Việt Nam. Có thể bỏ giây (`"2026-11-20T19:00"`) hoặc gửi phần lẻ giây.
+- **Body:** field `datetime` tuỳ chọn mà không nhập → bỏ field hoặc gửi `null`. Gửi chuỗi rỗng `""` → luôn `400 VALIDATION_ERROR`, `validationErrors[].field` là đường dẫn field đó (vd `startsAt`, `timeOptions[0].startsAt`). Các quy tắc về `""` ("không nhập", "xoá giá trị") trong `API_Spec.md` của các mã chỉ áp cho field kiểu `string` (field `integer` theo §2); không áp cho `datetime`, kể cả ở endpoint sửa.
+- **Query param:** tham số `datetime` để trống (vd `?startsAtFrom=`) được coi như không truyền (không lọc theo tham số đó).
 - Gửi kèm `Z` hoặc offset (vd `"2026-11-20T12:00:00Z"`, `"2026-11-20T19:00:00+07:00"`) → `400 VALIDATION_ERROR`, `validationErrors[].field` là đường dẫn field đó (vd `startsAt`, `timeOptions[0].startsAt`).
 
 **Response:**
