@@ -65,6 +65,7 @@
 - [ ] Không trùng report chờ xử lý cho cùng (user, địa điểm, lý do)
 - [ ] Điện thoại, website địa điểm chỉ Admin nhập / sửa / xóa (BR-V12)
 - [ ] Danh sách / tìm địa điểm của người dùng chỉ có địa điểm đang hoạt động; Admin có danh sách riêng mọi trạng thái (BR-V13)
+- [ ] Mỗi người (kể cả Admin) bắt đầu thêm ảnh tối đa 20 lần trong 10 phút, tính chung mọi địa điểm (BR-V14)
 
 #### COST DOMAIN
 - [ ] Thỏa thuận chi phí chỉ hiển thị, không thanh toán
@@ -712,6 +713,20 @@
 - Danh sách của Admin mặc định có cả A và B, sắp theo tên; lọc "ngừng hoạt động" → chỉ B; lọc "đang hoạt động" → chỉ A; lọc từ khóa → địa điểm có từ khóa trong tên hoặc địa chỉ; không lọc theo vị trí (UC-V07)
 - Người không phải Admin mở danh sách của Admin → bị từ chối
 - Chi tiết B vẫn xem được (vd từ kèo cũ)
+
+---
+
+### AC-V07: Thêm ảnh quá nhanh
+
+**Given:** Trong 10 phút vừa qua, user X đã bắt đầu thêm ảnh 20 lần: 15 lần cho địa điểm A và 5 lần cho địa điểm B, trong đó có lần không thêm được vì A đã đủ 5 ảnh
+
+**When:** X bắt đầu thêm ảnh lần thứ 21 (cho A, B hoặc địa điểm khác) trong 10 phút đó
+
+**Then:**
+- Hệ thống không cho thêm, báo "Bạn thêm ảnh quá nhanh, vui lòng thử lại sau" (BR-V14)
+- Áp dụng như nhau khi X là Admin
+- User khác vẫn thêm ảnh bình thường; ảnh X đã tải lên trước đó vẫn lưu được
+- Khi lần bắt đầu cũ nhất đã quá 10 phút, X thêm ảnh lại được
 
 ---
 

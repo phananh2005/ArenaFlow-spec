@@ -1096,6 +1096,10 @@
 - 2a1. Hệ thống hiển thị "Tối đa 5 ảnh mỗi địa điểm"
 - 2a2. Use case kết thúc
 
+**2b. Actor đã bắt đầu thêm ảnh đủ 20 lần trong 10 phút gần nhất, tính chung mọi địa điểm** (BR-V14; kiểm trước 2a):
+- 2b1. Hệ thống không cho thêm ảnh, báo "Bạn thêm ảnh quá nhanh, vui lòng thử lại sau"
+- 2b2. Quay về bước 1 khi hết thời gian chờ
+
 ---
 
 ### UC-V03: Report địa điểm sân

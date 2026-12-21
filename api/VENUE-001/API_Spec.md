@@ -8,8 +8,8 @@
 | Repo | ArenaFlow-be |
 | Quy ước áp dụng | `api-convention.md` (envelope, phân trang, định dạng lỗi, kiểu dữ liệu); USER-001 `API_Spec.md` §1.1 "Quy ước chung" và §1.2 "Lỗi chung" |
 | Quyết định liên quan | [ADR-0009](../../decisions/0009-cloudinary-signed-direct-upload.md) — ảnh lưu trên Cloudinary, FE upload thẳng lên Cloudinary bằng chữ ký backend cấp |
-| Spec nghiệp vụ | `docs/agent/business-spec/SYSTEM-001/` (v1.14) — UC-V01..V07, BR-V01..V13 (BR-V12, BR-V13 thêm 2026-11-22), BC-V01..V07 (BC-V05 sửa 2026-11-14 — trận ngoài hệ thống; BC-V04 sửa 2026-11-22), BC-U02, Business_Rules §2.6, §5.1/§5.4, AC-V01..V06 |
-| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-09 · v1.0 (baseline) · hiện tại **v6.4** (developer · 2026-12-21) — lịch sử thay đổi: `CHANGELOG.md` |
+| Spec nghiệp vụ | `docs/agent/business-spec/SYSTEM-001/` (v1.18) — UC-V01..V07, BR-V01..V14 (BR-V12, BR-V13 thêm 2026-11-22; BR-V14 thêm 2026-12-22), BC-V01..V07 (BC-V05 sửa 2026-11-14 — trận ngoài hệ thống; BC-V04 sửa 2026-11-22), BC-U02, Business_Rules §2.6, §5.1/§5.4, AC-V01..V07 |
+| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-09 · v1.0 (baseline) · hiện tại **v7.0** (developer · 2026-12-22) — lịch sử thay đổi: `CHANGELOG.md` |
 
 ## 1. Tổng quan
 
@@ -251,7 +251,7 @@ sequenceDiagram
 
 **Trước khi bắt đầu:** địa điểm còn dưới 5 ảnh; người dùng được thêm ảnh (§3.1); file có định dạng `jpg`, `jpeg`, `png` hoặc `webp` (FE nên tự kiểm để báo lỗi sớm; Cloudinary cũng từ chối định dạng khác ở Bước 2); giới hạn dung lượng file chưa chốt — FE nên tự giới hạn `[cần xác nhận #19]`.
 
-**Bước 1 — Xin chữ ký (2.4):** nhận UploadSignature (§4.5). Mỗi chữ ký dùng cho **một** file.
+**Bước 1 — Xin chữ ký (2.4):** nhận UploadSignature (§4.5). Mỗi chữ ký dùng cho **một** file. Mỗi lần xin chữ ký tính vào giới hạn 20 lần / 10 phút của người dùng (2.4) → chỉ xin khi người dùng đã chọn file.
 
 **Bước 2 — Upload lên Cloudinary:** `POST` `multipart/form-data` tới `uploadUrl` với **đúng** các field sau, giá trị lấy nguyên từ response 2.4. Gửi sai dạng giá trị thì chữ ký không khớp và Cloudinary từ chối.
 
@@ -280,7 +280,9 @@ Cloudinary trả lỗi ở Bước 2 (không có mã lỗi ArenaFlow; vd quá `e
 
 **Path params:** `venueId` (UUID, bắt buộc). **Request body:** không có.
 
-Không tạo dữ liệu; gọi lặp an toàn (mỗi lần nhận `publicId` mới). Giới hạn 5 ảnh được kiểm ở đây và kiểm lại ở 2.5. `publicId` là chuỗi do backend sinh, gắn với địa điểm trên path và với người gọi — FE không phân tích hay sửa chuỗi này.
+Không tạo dữ liệu; gọi lặp an toàn trong giới hạn số lần gọi bên dưới (mỗi lần nhận `publicId` mới). Giới hạn 5 ảnh được kiểm ở đây và kiểm lại ở 2.5. `publicId` là chuỗi do backend sinh, gắn với địa điểm trên path và với người gọi — FE không phân tích hay sửa chuỗi này.
+
+**Giới hạn số lần gọi (v7.0):** mỗi người dùng tối đa **20 lần trong 10 phút gần nhất**, tính chung mọi địa điểm, áp cả Admin. Mọi lần gọi đều tính, kể cả lần bị lỗi `VENUE_001`, `VENUE_002`, `VENUE_003`, `VENUE_012`; lần gọi bị `401 AUTH_001`, `400 VALIDATION_ERROR` (`venueId` không phải UUID) hoặc bị từ chối `429` không tính. Vượt → `429 VENUE_019` kèm header `Retry-After` (BR-V14). Chỉ 2.4 bị giới hạn; 2.5 không.
 
 **Response 200** — UploadSignature (§4.5).
 
@@ -304,6 +306,7 @@ Không tạo dữ liệu; gọi lặp an toàn (mỗi lần nhận `publicId` m�
 
 | HTTP | Mã | Khi nào | FE nên làm gì |
 |---|---|---|---|
+| 429 | `VENUE_019` | Người gọi đã gọi 2.4 đủ 20 lần trong 10 phút gần nhất (tính chung mọi địa điểm, kể cả Admin) — v7.0. Header `Retry-After` = số giây (số nguyên ≥ 1) đến khi gọi lại được | Hiện "Bạn thêm ảnh quá nhanh, vui lòng thử lại sau"; tạm khoá nút thêm ảnh trong `Retry-After` giây (không đọc được header → 600 giây `[cần xác nhận #20]`); không tự gọi lại liên tục |
 | 503 | `VENUE_012` | Dịch vụ lưu ảnh chưa sẵn sàng ở server | Báo "tạm thời không thêm được ảnh", cho thử lại sau; không chặn các chức năng khác |
 | 404 | `VENUE_001` | Địa điểm không tồn tại | Báo, quay về danh sách |
 | 422 | `VENUE_002` | Địa điểm `INACTIVE` và người gọi không phải Admin | Ẩn nút thêm ảnh; tải lại chi tiết (2.3) |
@@ -1000,6 +1003,7 @@ Các endpoint không thuộc `/api/v1/admin/**` (2.1, 2.3, 2.12) vẫn trả Ven
 | `VENUE_016` | 422 | "Địa điểm cần bổ sung phường/xã" | 2.12 |
 | `VENUE_017` | 403 | "Chỉ quản trị viên được nhập số điện thoại và website của địa điểm" | 2.1, 2.12 |
 | `VENUE_018` | 400 | "Danh sách này chỉ gồm địa điểm đang hoạt động; quản trị viên dùng danh sách quản trị" | 2.2 |
+| `VENUE_019` | 429 | "Bạn thêm ảnh quá nhanh, vui lòng thử lại sau" | 2.4 (v7.0; kèm header `Retry-After`) |
 
 **Mã dùng lại** (message theo mục "Mã lỗi" của USER-001 `API_Spec.md`): `VALIDATION_ERROR` (400, mọi endpoint) · `AUTH_001` (401, mọi endpoint) · `AUTH_004` (403, 2.8–2.11, 2.14) · `USER_001` (404, 2.1) · `USER_002` (400, 2.1, 2.12 — "Khu vực không hợp lệ") · `SYS_*` (`api-convention.md` §6). FE nên làm gì: `AUTH_001`, `SYS_*` → theo USER-001 `API_Spec.md` §1.2 "Lỗi chung"; `AUTH_004` → ẩn chức năng quản trị. `VENUE_013` / `VENUE_015` / `VENUE_017` (403) là từ chối theo quy tắc của địa điểm; `AUTH_004` (403) là endpoint chỉ dành cho admin.
 
@@ -1015,3 +1019,4 @@ Số thứ tự giữ theo toàn bộ thiết kế VENUE-001; các số không c
 | 6 | Admin tạo địa điểm → `createdByType = ADMIN`, `createdById` = admin đó (admin là "người tạo") | Không chặn |
 | 7 | 2.12: `""` = xoá field tuỳ chọn, `null` = giữ nguyên (`phone` / `website`: chỉ Admin — BR-V12) | Không chặn |
 | 19 | Giới hạn dung lượng file ảnh chưa chốt (chữ ký upload không giới hạn được dung lượng; áp giới hạn của gói Cloudinary). FE nên tự giới hạn dung lượng trước khi upload | Không chặn |
+| 20 | Header `Retry-After` của `429 VENUE_019` (v7.0): app chạy trên trình duyệt (khác origin) chỉ đọc được header này khi BE cấu hình CORS cho phép đọc nó — hiện BE chưa có cấu hình CORS (cùng điểm với USER-003 `API_Spec.md` §6 #1). Không đọc được → FE chờ 600 giây (bảng lỗi 2.4) | Không chặn |

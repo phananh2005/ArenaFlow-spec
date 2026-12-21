@@ -1,5 +1,26 @@
 # CHANGELOG — VENUE-001 Quản lý địa điểm sân
 
+## [v7.0] — 2026-12-22
+
+**Type:** MAJOR (2.4 thêm mã lỗi `429 VENUE_019` — lần gọi trước đây thành công nay có thể bị từ chối) · **Tóm tắt:** Giới hạn số lần xin chữ ký upload ảnh (2.4): mỗi người dùng tối đa 20 lần trong 10 phút gần nhất, tính chung mọi địa điểm, kể cả Admin (tech-debt #10; user chốt Q1–Q4 2026-12-21, loại MAJOR 2026-12-22).
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | 2.4 (đoạn "Giới hạn số lần gọi", bảng lỗi) | Thêm giới hạn + mã lỗi | Không giới hạn → tối đa 20 lần / 10 phút gần nhất (cửa sổ trượt) mỗi người dùng, gộp mọi địa điểm, áp cả Admin; mọi lần gọi đã xác thực đều tính (kể cả lần lỗi `VENUE_001/002/003/012`), trừ `400 VALIDATION_ERROR` và lần bị `429`. Vượt → `429 VENUE_019` + header `Retry-After` (giây, số nguyên ≥ 1); báo sau `401 AUTH_001` / `400 VALIDATION_ERROR`, trước các lỗi nghiệp vụ `VENUE_012`, `VENUE_001`, `VENUE_002`, `VENUE_003` | Chặn gọi lặp 2.4 để upload hàng loạt file mồ côi lên Cloudinary, ngốn hạn mức (BR-V14) | Xử lý `429 VENUE_019`: hiện message, khoá nút thêm ảnh trong `Retry-After` giây (không đọc được → 600 giây); chỉ xin chữ ký khi người dùng đã chọn file |
+| 2 | §5 Mã lỗi | Thêm | — → `VENUE_019` (429) "Bạn thêm ảnh quá nhanh, vui lòng thử lại sau" · en "You are adding images too fast, please try again later" | Như #1 | Thêm vào bảng mã lỗi phía FE |
+| 3 | Luồng thêm ảnh — Bước 1 | Sửa | + "mỗi lần xin chữ ký tính vào giới hạn 20 lần / 10 phút" | Như #1 | Như #1 |
+| 4 | §6 `[cần xác nhận]` | Thêm | — → #20: FE trên trình duyệt khác origin chỉ đọc được `Retry-After` khi BE cấu hình CORS cho phép (chưa có) | Cùng điểm với USER-003 #1 | Không đọc được header → chờ 600 giây |
+| 5 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với code | Không |
+| 6 | Header 3 tài liệu thiết kế VENUE-001 | Ghi nhận | v6.4 → v7.0 | Đánh phiên bản theo entry này | Không |
+| 7 | Header "Spec nghiệp vụ" | Sửa | `SYSTEM-001` v1.14 → v1.18 (thêm BR-V14, UC-V02 2b, AC-V07) | Đồng bộ SRS | Không |
+
+### Ảnh hưởng
+- API contract VENUE-001: 2.4 thêm `429 VENUE_019` + header `Retry-After`; các endpoint khác không đổi.
+- Cùng đợt: USER-003 v2.3 (tài liệu nội bộ BE — tách lõi giới hạn dùng chung, hợp đồng USER-003 không đổi).
+- Nghiệp vụ / SRS: `SYSTEM-001` v1.18 — thêm BR-V14, UC-V02 exception 2b, AC-V07.
+
 ## [v6.4] — 2026-12-21
 
 **Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.

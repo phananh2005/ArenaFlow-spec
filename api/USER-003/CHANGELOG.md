@@ -1,5 +1,19 @@
 # CHANGELOG — USER-003 Tra cứu cho người dùng
 
+## [v2.3] — 2026-12-22
+
+**Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message, header) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Tách lõi giới hạn số lần gọi thành thành phần dùng chung để VENUE-001 dùng lại (tech-debt #10); giới hạn 2.3 giữ nguyên 30 lần / 60 giây / `USER_007` | Không |
+| 2 | Header 3 tài liệu thiết kế USER-003 | Ghi nhận | v2.2 → v2.3 | Đồng bộ phiên bản | Không |
+
+### Ảnh hưởng
+- API contract USER-003: không đổi. Cùng đợt: VENUE-001 v7.0 (2.4 thêm `429 VENUE_019`).
+
 ## [v2.2] — 2026-12-16
 
 **Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message, header) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
