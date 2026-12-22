@@ -16,7 +16,7 @@
 | SYSTEM-001 | [SRS](business-spec/SYSTEM-001/) | — | — | — |
 | SYSTEM-002 | [SRS trong SYSTEM-001](business-spec/SYSTEM-001/) | [API_Spec](api/SYSTEM-002/API_Spec.md) | v1.4 | [CHANGELOG](api/SYSTEM-002/CHANGELOG.md) |
 | SYSTEM-003 | [SRS trong SYSTEM-001](business-spec/SYSTEM-001/) | [API_Spec](api/SYSTEM-003/API_Spec.md) | v1.1 | [CHANGELOG](api/SYSTEM-003/CHANGELOG.md) |
-| USER-001 | [SRS trong SYSTEM-001](business-spec/SYSTEM-001/) | [API_Spec](api/USER-001/API_Spec.md) | v5.7 | [CHANGELOG](api/USER-001/CHANGELOG.md) |
+| USER-001 | [SRS trong SYSTEM-001](business-spec/SYSTEM-001/) | [API_Spec](api/USER-001/API_Spec.md) | v5.8 | [CHANGELOG](api/USER-001/CHANGELOG.md) |
 | USER-002 | [SRS](business-spec/USER-002/) | [API_Spec](api/USER-002/API_Spec.md) | v4.0 | [CHANGELOG](api/USER-002/CHANGELOG.md) |
 | USER-003 | [SRS](business-spec/USER-003/) | [API_Spec](api/USER-003/API_Spec.md) | v2.3 | [CHANGELOG](api/USER-003/CHANGELOG.md) |
 | VENUE-001 | [SRS trong SYSTEM-001](business-spec/SYSTEM-001/) | [API_Spec](api/VENUE-001/API_Spec.md) | v7.2 | [CHANGELOG](api/VENUE-001/CHANGELOG.md) |
