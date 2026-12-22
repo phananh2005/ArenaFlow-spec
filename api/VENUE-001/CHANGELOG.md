@@ -1,5 +1,21 @@
 # CHANGELOG — VENUE-001 Quản lý địa điểm sân
 
+## [v7.2] — 2026-12-23
+
+**Type:** MINOR (không đổi endpoint, field, mã lỗi, message) · **Tóm tắt:** Sửa lỗi hiếm: Admin không nhận thông báo khi báo cáo "sân đóng cửa" được gửi đúng lúc Admin xử lý báo cáo đóng cửa cuối cùng của địa điểm đó.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | 2.7, 2.9 (hành vi khi hai thao tác xảy ra cùng lúc) | Sửa lỗi | Báo cáo mới có thể không tạo thông báo cho Admin → báo cáo mới thuộc đợt thông báo đang mở, hoặc mở đợt mới và Admin nhận thông báo | Đúng quy tắc hiện có: mỗi đợt báo cáo đóng cửa báo Admin một lần | Không |
+| 2 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với code | Không |
+| 3 | Header 3 tài liệu thiết kế VENUE-001 | Ghi nhận | v7.1 → v7.2 | Đánh phiên bản theo entry này | Không |
+
+### Ảnh hưởng
+- API contract VENUE-001: không đổi.
+- Nghiệp vụ / SRS: không đổi.
+
 ## [v7.1] — 2026-12-23
 
 **Type:** MINOR (không đổi endpoint, field, mã lỗi, message của VENUE-001) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
