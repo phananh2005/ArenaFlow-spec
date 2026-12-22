@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | MATCH-001 | [SRS trong SYSTEM-001](business-spec/SYSTEM-001/) | [API_Spec](api/MATCH-001/API_Spec.md) | v3.5 | [CHANGELOG](api/MATCH-001/CHANGELOG.md) |
 | MATCH-002 | [SRS trong SYSTEM-001](business-spec/SYSTEM-001/) | [API_Spec](api/MATCH-002/API_Spec.md) | v3.2 | [CHANGELOG](api/MATCH-002/CHANGELOG.md) |
-| MERCENARY-001 | [SRS trong SYSTEM-001](business-spec/SYSTEM-001/) | [API_Spec](api/MERCENARY-001/API_Spec.md) | v3.4 | [CHANGELOG](api/MERCENARY-001/CHANGELOG.md) |
+| MERCENARY-001 | [SRS trong SYSTEM-001](business-spec/SYSTEM-001/) | [API_Spec](api/MERCENARY-001/API_Spec.md) | v3.5 | [CHANGELOG](api/MERCENARY-001/CHANGELOG.md) |
 | NOTIFICATION-001 | [SRS trong SYSTEM-001](business-spec/SYSTEM-001/) | [API_Spec](api/NOTIFICATION-001/API_Spec.md) | v2.1 | [CHANGELOG](api/NOTIFICATION-001/CHANGELOG.md) |
 | REPUTATION-001 | [SRS trong SYSTEM-001](business-spec/SYSTEM-001/) | [API_Spec](api/REPUTATION-001/API_Spec.md) | v2.5 | [CHANGELOG](api/REPUTATION-001/CHANGELOG.md) |
 | SYSTEM-001 | [SRS](business-spec/SYSTEM-001/) | — | — | — |
