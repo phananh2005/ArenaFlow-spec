@@ -1,5 +1,20 @@
 # CHANGELOG — VENUE-001 Quản lý địa điểm sân
 
+## [v7.1] — 2026-12-23
+
+**Type:** MINOR (không đổi endpoint, field, mã lỗi, message của VENUE-001) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với code | Không |
+| 2 | Header 3 tài liệu thiết kế VENUE-001 | Ghi nhận | v7.0 → v7.1 | Đánh phiên bản theo entry này | Không |
+
+### Ảnh hưởng
+- API contract VENUE-001: không đổi.
+- Nghiệp vụ / SRS: không đổi.
+
 ## [v7.0] — 2026-12-22
 
 **Type:** MAJOR (2.4 thêm mã lỗi `429 VENUE_019` — lần gọi trước đây thành công nay có thể bị từ chối) · **Tóm tắt:** Giới hạn số lần xin chữ ký upload ảnh (2.4): mỗi người dùng tối đa 20 lần trong 10 phút gần nhất, tính chung mọi địa điểm, kể cả Admin (tech-debt #10; user chốt Q1–Q4 2026-12-21, loại MAJOR 2026-12-22).

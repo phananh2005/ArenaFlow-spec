@@ -1,5 +1,20 @@
 # CHANGELOG — USER-001 User & Team Management
 
+## [v5.7] — 2026-12-23
+
+**Type:** MINOR (không đổi endpoint, field, mã lỗi, message của USER-001) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với code | Không |
+| 2 | Header 3 tài liệu thiết kế USER-001 | Ghi nhận | v5.6 → v5.7 | Đánh phiên bản theo entry này | Không |
+
+### Ảnh hưởng
+- API contract USER-001: không đổi.
+- Nghiệp vụ / SRS: không đổi.
+
 ## [v5.6] — 2026-12-20
 
 **Type:** MINOR (không đổi endpoint, field, mã lỗi, message của USER-001) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
