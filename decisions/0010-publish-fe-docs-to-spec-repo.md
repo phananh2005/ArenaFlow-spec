@@ -4,6 +4,7 @@
 |---|---|
 | **Trạng thái** | Accepted (chủ repo chốt 2026-11-16) |
 | **Ngày** | 2026-11-09 |
+| **Sửa đổi** | 2026-12-24 — publish khi merge vào `develop` thay cho `main` (mục `Sửa đổi 2026-12-24` cuối file) |
 | **Người quyết định** | Chủ repo (chốt repo riêng `ArenaFlow-spec`, FE gắn submodule, BE là nguồn duy nhất, 2026-11-09) |
 | **Liên quan** | `.github/workflows/publish-spec.yml` · `docs/agent/scripts/publish-spec.cjs` · `docs/agent/README.md` mục "Publish tài liệu cho FE" |
 
@@ -40,3 +41,11 @@ Phương án loại:
 - Workflow lỗi do PAT hết hạn/thu hồi → cấp lại secret.
 - Gom thư mục theo domain/cụm (`<DOMAIN>/<MÃ>/`) → script đang dừng với lỗi; phải sửa script trước.
 - FE cần thêm loại tài liệu hoặc cần gắn phiên bản theo release (tag) → xem lại phạm vi/cách publish.
+
+## Sửa đổi 2026-12-24 — publish từ `develop`
+
+**Bối cảnh.** Repo tách nhánh `develop` (nhánh mặc định, nhận mọi PR); `main` chỉ nhận bản phát hành. Giữ trigger ở `main` thì FE chỉ thấy tài liệu mới khi phát hành.
+
+**Quyết định.** Workflow `publish-spec` chạy khi merge vào `develop`, hoặc chạy tay trên `develop`. Mọi chỗ ghi "merge vào `main`" ở trên đọc là `develop`. Nhánh đích ở ArenaFlow-spec vẫn là `main`.
+
+**Hệ quả.** FE nhận tài liệu ngay sau khi merge như trước, và có thể thấy hợp đồng API chưa phát hành.

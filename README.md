@@ -2,7 +2,7 @@
 
 > **CHỈ ĐỌC — sinh từ ArenaFlow-be bởi workflow publish-spec; mọi thay đổi làm ở ArenaFlow-be**
 >
-> Không sửa trực tiếp repo này: mọi thay đổi bị ghi đè ở lần publish sau. Tài liệu chỉ cập nhật khi thay đổi được merge vào `main` của ArenaFlow-be.
+> Không sửa trực tiếp repo này: mọi thay đổi bị ghi đè ở lần publish sau. Tài liệu chỉ cập nhật khi thay đổi được merge vào `develop` của ArenaFlow-be.
 
 ## Mục lục
 
