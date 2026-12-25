@@ -8,7 +8,7 @@
 | Repo | ArenaFlow-be |
 | Quy ước áp dụng | `api-convention.md` (envelope, phân trang, định dạng lỗi, kiểu dữ liệu); quy ước chung USER-001 `API_Spec.md` §1; mã lỗi `TEAM_*` dùng lại từ USER-001/USER-002 `API_Spec.md`, `VENUE_*` từ VENUE-001 `API_Spec.md`; ghép kèo luồng B (thương lượng), frame `PAIRING_UPDATED` và mã `MATCH_016`: MATCH-002 `API_Spec.md`; chat dùng chung (§1.6, §1.7, 2.16–2.20) — cuộc trò chuyện theo đơn ứng tuyển: MERCENARY-001 `API_Spec.md` §1.7; kênh cá nhân `/user/queue/notifications` (thông báo, tín hiệu tin nhắn mới): NOTIFICATION-001 `API_Spec.md` §1.4; [ADR-0014](../../decisions/0014-realtime-chat-stomp-websocket.md) (kênh realtime) |
 | Spec nghiệp vụ | `docs/agent/business-spec/SYSTEM-001/` (v1.10) — UC-M01, M02, M03, M04, M08, M09, UC-C01, C02; BR-M01..M06, BR-M09..M18, BR-C01..C05, BR-N01, BR-N03..BR-N06 (chat giữa hai đội, danh sách tin nhắn); UC-N01, UC-N04; Business_Rules §2.1, §2.2, §3.1, §4 (BC-M01..M07), §5.2, §5.4, §7.3; AC-M01..M03, M06..M12, AC-C01, AC-N01, AC-N03, AC-N04; Scenario 1, 2 (tạo kèo), 4, 5, 6, 10, 11, 12 |
-| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-09 · v1.0 (baseline) · hiện tại **v3.5** (developer · 2026-12-21) — lịch sử thay đổi: `CHANGELOG.md` |
+| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-09 · v1.0 (baseline) · hiện tại **v3.6** (developer · 2026-12-25) — lịch sử thay đổi: `CHANGELOG.md` |
 
 ## 1. Tổng quan
 
@@ -485,7 +485,7 @@ Có toạ độ: khoảng cách tính tới toạ độ địa điểm của kè
     "opponentTeam": {
       "teamId": "01932f00-1a2b-7c3d-8e4f-5a6b7c8d9e02",
       "teamName": "Team Beta",
-      "avatarUrl": "https://res.cloudinary.com/demo/image/upload/beta.png",
+      "avatarUrl": "https://images.example.com/beta.png",
       "reliabilityScore": 75
     },
     "venue": {
@@ -1227,7 +1227,7 @@ Thứ tự theo thời điểm gửi `createdAt`; hai tin cùng thời điểm x
     "items": [
       { "messageId": "01933e10-2a3b-7c4d-8e5f-6a7b8c9d0e03", "conversationId": "01933d41-1a2b-7c3d-8e4f-5a6b7c8d9e31",
         "senderPartyType": "TEAM", "senderPartyId": "01932f00-1a2b-7c3d-8e4f-5a6b7c8d9e02", "senderUserId": "01932e00-5a6b-7c7d-8e8f-9a0b1c2d3e13",
-        "senderName": "Lan", "senderAvatarUrl": "https://res.cloudinary.com/demo/image/upload/lan.jpg",
+        "senderName": "Lan", "senderAvatarUrl": "https://images.example.com/lan.jpg",
         "content": "Mình là đội trưởng mới của Beta, giữ 18:00 nhé", "isRead": false, "createdAt": "2026-11-10T16:00:00" },
       { "messageId": "01933e10-2a3b-7c4d-8e5f-6a7b8c9d0e02", "conversationId": "01933d41-1a2b-7c3d-8e4f-5a6b7c8d9e31",
         "senderPartyType": "TEAM", "senderPartyId": "01932f00-1a2b-7c3d-8e4f-5a6b7c8d9e01", "senderUserId": "01932e00-5a6b-7c7d-8e8f-9a0b1c2d3e11",
@@ -1506,7 +1506,7 @@ Không có loại chi phí "tuỳ chỉnh" — khoản khác nhập qua `customI
 
 **Object Đội** (`authorTeam`, `opponentTeam`): `teamId` string (UUID) · `teamName` string · `avatarUrl` string \| null · `reliabilityScore` integer 0..100.
 
-**Object Địa điểm** (`venue`): `venueId` string (UUID) · `venueName` string · `address` string · `latitude` number · `longitude` number · `venueStatus` `ACTIVE` \| `INACTIVE` · `primaryImageUrl` string \| null (chưa có ảnh). Địa điểm đã ngừng vẫn hiện trên kèo cũ.
+**Object Địa điểm** (`venue`): `venueId` string (UUID) · `venueName` string · `address` string · `latitude` number · `longitude` number · `venueStatus` `ACTIVE` \| `INACTIVE` · `primaryImageUrl` string \| null (chưa có ảnh, hoặc server chưa cấu hình dịch vụ lưu ảnh → hiện ảnh mặc định). Địa điểm đã ngừng vẫn hiện trên kèo cũ.
 
 **Object `costAgreement`**: `costType`, `costSplit` (enum \| null) · `venueAmount`, `drinksAmount` (integer \| null) · `depositAmount` (integer \| null — tiền cọc, chỉ kèo B; kèo A luôn `null`) · `depositHolder` (string \| null — người giữ cọc, chỉ kèo B) · `customItems` (mảng `{ itemId, itemName, amount }`, đúng thứ tự đã nhập). Chỉ 7 field này — **không** có `matchId`, `updatedAt` (khác response 2.4, §4.5).
 

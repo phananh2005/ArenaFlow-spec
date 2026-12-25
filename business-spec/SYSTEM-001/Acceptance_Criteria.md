@@ -649,7 +649,7 @@
 **When:** Actor upload ảnh và đánh dấu is_primary
 
 **Then:**
-- Ảnh được lưu vào `venue_images`
+- Ảnh được lưu vào địa điểm
 - (Nếu is_primary=true) Ảnh cũ is_primary được chuyển false
 - Chỉ 1 ảnh is_primary=true mỗi venue (ràng buộc dữ liệu)
 
@@ -727,6 +727,18 @@
 - Áp dụng như nhau khi X là Admin
 - User khác vẫn thêm ảnh bình thường; ảnh X đã tải lên trước đó vẫn lưu được
 - Khi lần bắt đầu cũ nhất đã quá 10 phút, X thêm ảnh lại được
+
+---
+
+### AC-V08: Loại và dung lượng ảnh sân
+
+**Given:** Địa điểm đang hoạt động, có <5 ảnh; user X chưa vượt giới hạn thêm ảnh
+
+**When / Then:**
+- X thêm ảnh JPEG, PNG hoặc WebP đúng 5 MB → ảnh được lưu
+- X thêm ảnh quá 5 MB → không lưu, báo "Ảnh vượt quá dung lượng cho phép"; lần này tính vào giới hạn 20 lần (BR-V14)
+- X chọn file loại khác (vd GIF, PDF) → không cho thêm, báo loại ảnh được nhận; lần này không tính vào giới hạn
+- X thêm file khai là ảnh nhưng nội dung không phải ảnh loại đó → không lưu, báo "Ảnh tải lên không hợp lệ"
 
 ---
 

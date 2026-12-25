@@ -696,6 +696,7 @@ erDiagram
 | Pairing | Mỗi đội tối đa 1 Pairing cho một Match (BR-M21) | Ràng buộc dữ liệu |
 | Team_Chat | Mỗi cặp (Match, đội tham gia) tối đa 1 cuộc chat (BC-N04) | Ràng buộc dữ liệu |
 | Venue_Image | Tối đa 5 ảnh mỗi venue | Check trước khi insert |
+| Venue_Image | Loại JPEG, PNG, WebP; tối đa 5 MB mỗi ảnh (BR-V15) | Check trước khi insert |
 | Venue_Image | Chỉ 1 ảnh `is_primary=true` | Unique constraint hoặc trigger |
 | Rating | Unique trên (`match_id`, `rater_type`, `rater_id`, `ratee_type`, `ratee_id`) | Unique constraint |
 | Reliability_Score | Chặn trong [0, 100] | Application logic |

@@ -1,5 +1,30 @@
 # CHANGELOG — VENUE-001 Quản lý địa điểm sân
 
+## [v8.0] — 2026-12-24
+
+**Type:** MAJOR (đổi request/response của 2.4 và 2.5, thêm mã lỗi) · **Tóm tắt:** Ảnh chuyển từ Cloudinary sang Cloudflare R2: FE upload bằng `PUT` tới link có hạn, rồi chỉ gửi `key` về backend (ADR-0021).
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | 2.4 request | Thêm body | Không có body → `{ contentType, fileSize }` (đều bắt buộc) | Link upload gắn với loại và dung lượng file | Gửi loại và dung lượng của file **sau khi nén** |
+| 2 | 2.4 response (§4.5) | Đổi | `uploadUrl`, `cloudName`, `apiKey`, `publicId`, `timestamp`, `allowedFormats`, `overwrite`, `signature`, `expiresAt` → `uploadUrl`, `headers`, `key`, `expiresAt` | R2 không dùng tham số ký của Cloudinary | Đọc field mới; hạn upload còn **10 phút** (trước: 1 giờ) |
+| 3 | Luồng thêm ảnh — Bước 2 | Đổi | `POST` `multipart/form-data` tới Cloudinary → `PUT` nội dung file tới `uploadUrl` kèm đúng `headers` | R2 không nhận upload dạng form | Viết lại bước upload; xử lý `403`, `412` theo bảng ở Bước 2 |
+| 4 | 2.5 request | Đổi | `{ publicId, version, format, signature, isPrimary }` → `{ key, isPrimary }` | Backend tự kiểm file trên R2 | Gửi `key` nhận từ 2.4 |
+| 5 | 2.4, 2.5, §5 | Thêm mã lỗi | — → `400 VENUE_020` "Ảnh vượt quá dung lượng cho phép" · en "Photo exceeds the allowed file size" | Giới hạn 5 MB mỗi file | Nén ảnh trước; hiện message khi gặp |
+| 6 | 2.5 `VENUE_005`, `VENUE_012` | Đổi điều kiện | `VENUE_005` + chưa upload file, nội dung không đúng loại; `VENUE_012` + backend không kiểm tra được file lúc này | Như #4 | `VENUE_012` ở 2.5 → gọi lại với cùng `key`, không upload lại |
+| 7 | 2.4 giới hạn số lần gọi | Làm rõ | Lần lỗi `VENUE_020` được tính; `400 VALIDATION_ERROR` (gồm body sai) không tính | Có thêm body | Tự kiểm file trước khi gọi |
+| 8 | `imageUrl`, `primaryImageUrl` | Đổi giá trị | Tên miền Cloudinary → tên miền ảnh của ArenaFlow | Như trên | Không ghép tham số biến đổi ảnh vào URL; tự co ảnh khi hiển thị; không lưu URL lâu dài; `imageUrl` có thể `null` (§4.4) → hiện ảnh mặc định |
+| 9 | §6 #19 | Đóng | Chưa có giới hạn dung lượng → tối đa **5 MB** mỗi file (chủ dự án chốt 2026-12-24) | Kiểm soát chi phí | Chặn file quá 5 MB trước khi gọi 2.4 |
+| 10 | §4.1 enum | Đổi | `format` (`jpg`, `jpeg`, `png`, `webp`) → `contentType` (`image/jpeg`, `image/png`, `image/webp`) | Như #1 | Dùng giá trị mới |
+| 11 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ thiết kế | Không |
+
+### Ảnh hưởng
+- API contract VENUE-001: 2.4, 2.5 **không tương thích ngược** → BE và FE phát hành cùng lúc. Path và các endpoint khác không đổi.
+- Dữ liệu: không có ảnh cũ cần chuyển.
+- Nghiệp vụ / SRS: `SYSTEM-001` v1.19 — thêm BR-V15 (loại file, tối đa 5 MB), UC-V02 exception 2c, 2d, 4a, AC-V08; sửa BR-V14.
+
 ## [v7.2] — 2026-12-23
 
 **Type:** MINOR (không đổi endpoint, field, mã lỗi, message) · **Tóm tắt:** Sửa lỗi hiếm: Admin không nhận thông báo khi báo cáo "sân đóng cửa" được gửi đúng lúc Admin xử lý báo cáo đóng cửa cuối cùng của địa điểm đó.

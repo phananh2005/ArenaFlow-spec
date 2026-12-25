@@ -1,5 +1,22 @@
 # CHANGELOG — SYSTEM-002 Ngày giờ theo giờ Việt Nam, không kèm múi giờ
 
+## [v1.5] — 2026-12-25
+
+**Type:** MINOR · **Tóm tắt:** Theo VENUE-001 v8.0 (ảnh chuyển sang Cloudflare R2): bỏ `timestamp` và `version` khỏi các ví dụ vì hai field này không còn.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | §1.2, dòng VENUE-001 2.4 ở §2 | Gỡ | Dòng và ghi chú `timestamp` của VENUE-001 2.4 → bỏ | Field không còn (VENUE-001 v8.0) | Theo `CHANGELOG.md` VENUE-001 v8.0 |
+| 2 | §2 | Sửa ví dụ | `version` (2.5) → `fileSize` (2.4); quy tắc số nguyên không đổi | Như #1 | Gửi `fileSize` dạng số nguyên JSON |
+| 3 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với code | Không |
+| 4 | Header 3 tài liệu thiết kế SYSTEM-002 | Ghi nhận | v1.4 → v1.5 | Đánh phiên bản theo entry này | Không |
+
+### Ảnh hưởng
+- API contract SYSTEM-002: không đổi quy tắc nào.
+- Nghiệp vụ / SRS: không đổi.
+
 ## [v1.4] — 2026-12-21
 
 **Type:** MINOR (không đổi endpoint, field, mã lỗi, message, hành vi BE) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.

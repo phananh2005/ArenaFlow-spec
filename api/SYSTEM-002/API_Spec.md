@@ -8,7 +8,7 @@
 | Repo | ArenaFlow-be |
 | Quy ước áp dụng | `api-convention.md` (envelope, định dạng lỗi, kiểu dữ liệu); [ADR-0017](../../decisions/0017-vietnam-local-datetime.md) |
 | Spec nghiệp vụ | `docs/agent/business-spec/SYSTEM-001/` (v1.13) — BC-M05 (Business_Rules §4), Overview §ràng buộc |
-| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-21 · v1.0 (baseline) · hiện tại **v1.4** (developer · 2026-12-21) — lịch sử thay đổi: `CHANGELOG.md` |
+| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-21 · v1.0 (baseline) · hiện tại **v1.5** (developer · 2026-12-25) — lịch sử thay đổi: `CHANGELOG.md` |
 
 ## 1. Tổng quan
 
@@ -40,12 +40,11 @@ Thay đổi này áp cho **mọi endpoint** của mọi mã chức năng, kể c
 
 ### 1.2. Giá trị không đổi (không phải `datetime`)
 
-Giá trị dạng giây Unix dưới đây là chuẩn của Cloudinary / JWT, không phải giá trị hiển thị, nên giữ nguyên.
+Giá trị dạng giây Unix dưới đây là chuẩn của JWT hoặc là khoảng thời gian, không phải giá trị hiển thị, nên giữ nguyên.
 
 | Field | Endpoint | Kiểu | Lý do giữ nguyên |
 |---|---|---|---|
 | `expiresIn` | USER-001 `API_Spec.md` 2.1, 2.3, 2.4 (đăng nhập, refresh); 2.2 (OTP) | integer (giây) | Là khoảng thời gian, không phải thời điểm |
-| `timestamp` | VENUE-001 `API_Spec.md` 2.4 (chữ ký upload ảnh) | integer (giây Unix) | Tham số Cloudinary, FE gửi nguyên cho Cloudinary |
 | `iat`, `exp` trong access/refresh token | USER-001 | giây Unix (chuẩn JWT) | FE không cần đọc token; nếu đọc thì vẫn là giây Unix |
 
 ## 2. Endpoints
@@ -62,7 +61,7 @@ Không có endpoint mới. Các endpoint đang chạy có field `datetime` đổ
 | 2.6 | USER-001 2.15, 2.16 (đội trưởng) | `transferredAt` |
 | 2.7 | USER-002 2.4 (lịch sử thành viên Admin) | `joinedAt`, `leftAt` |
 | 2.8 | VENUE-001 2.1, 2.2, 2.3, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 2.12, 2.13 (địa điểm, ảnh, report) | `lastSelectedAt`, `adminVerifiedInactiveAt`, `createdAt`, `updatedAt`, `handledAt` |
-| 2.9 | VENUE-001 2.4 (chữ ký upload) | `expiresAt` (hạn upload, giờ Việt Nam); `timestamp` không đổi (§1.2) |
+| 2.9 | VENUE-001 2.4 (link upload) | `expiresAt` (hạn upload, giờ Việt Nam) |
 
 Mã chưa có code (USER-003, MATCH-001, MATCH-002, REPUTATION-001, MERCENARY-001, NOTIFICATION-001): `API_Spec.md` của từng mã đã ghi ví dụ và quy ước theo §1.1 (xem `CHANGELOG.md` của mã đó). Field thời gian trong **request** của các mã này (vd `startsAt`, `endsAt`, `startsAtFrom`, `startsAtTo`) nhận theo §1.1.
 
@@ -72,9 +71,9 @@ Frame realtime (STOMP) có field thời gian (MATCH-001, MATCH-002, NOTIFICATION
 
 **`validationErrors[].field` khi body JSON không đọc được** (áp cho **mọi** endpoint có body, không riêng thời gian): field sai kiểu / sai định dạng (ngày giờ, số, enum, UUID) → `field` là đường dẫn field đó, phần tử mảng dạng `[i]` (vd `"dateOfBirth"`, `"startsAt"`, `"timeOptions[0].startsAt"`); JSON sai cú pháp hoặc thiếu body → `field = "body"`. Trước đây mọi lỗi đọc body đều trả `"body"`.
 
-**Field số nguyên trong body** (kiểu `integer` trong `API_Spec.md` của mọi mã, vd VENUE-001 2.5 `version`, MATCH-001 `venueAmount`, `customItems[].amount`): chỉ nhận số JSON không có phần thập phân (`4`). Số có dấu chấm — kể cả `4.0` — hoặc chuỗi số (`"4"`) → `400 VALIDATION_ERROR`, `field` là đường dẫn field đó (vd `"version"`, `"customItems[0].amount"`). Trước đây BE nhận âm thầm và cắt phần thập phân (`4.5` thành `4`). Chuỗi rỗng `""` vào field `integer` được đọc như `null` (field bắt buộc → `400` như khi thiếu field). Field kiểu `number` (vd `latitude`, `longitude`) không đổi.
+**Field số nguyên trong body** (kiểu `integer` trong `API_Spec.md` của mọi mã, vd VENUE-001 2.4 `fileSize`, MATCH-001 `venueAmount`, `customItems[].amount`): chỉ nhận số JSON không có phần thập phân (`4`). Số có dấu chấm — kể cả `4.0` — hoặc chuỗi số (`"4"`) → `400 VALIDATION_ERROR`, `field` là đường dẫn field đó (vd `"fileSize"`, `"customItems[0].amount"`). Trước đây BE nhận âm thầm và cắt phần thập phân (`4.5` thành `4`). Chuỗi rỗng `""` vào field `integer` được đọc như `null` (field bắt buộc → `400` như khi thiếu field). Field kiểu `number` (vd `latitude`, `longitude`) không đổi.
 
-**Endpoint đang chạy bị ảnh hưởng:** chỉ VENUE-001 2.5 (thêm ảnh địa điểm) field `version` — gửi nguyên số `version` Cloudinary trả về dạng số JSON, không đổi sang chuỗi, không thêm `.0`. Các mã chưa có code nhận theo quy tắc này ngay từ đầu.
+**Endpoint bị ảnh hưởng lúc áp quy tắc:** chỉ VENUE-001 2.5 field `version`; field này đã bỏ từ VENUE-001 v8.0. Mọi mã khác nhận theo quy tắc này ngay từ đầu.
 
 | HTTP | Mã | Khi nào | FE nên làm gì |
 |---|---|---|---|

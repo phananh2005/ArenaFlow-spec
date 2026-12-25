@@ -7,9 +7,9 @@
 | Phạm vi tầng | Backend (Spring Boot REST API). Frontend: ngoài phạm vi repo này |
 | Repo | ArenaFlow-be |
 | Quy ước áp dụng | `api-convention.md` (envelope, phân trang, định dạng lỗi, kiểu dữ liệu); USER-001 `API_Spec.md` §1.1 "Quy ước chung" và §1.2 "Lỗi chung" |
-| Quyết định liên quan | [ADR-0009](../../decisions/0009-cloudinary-signed-direct-upload.md) — ảnh lưu trên Cloudinary, FE upload thẳng lên Cloudinary bằng chữ ký backend cấp |
-| Spec nghiệp vụ | `docs/agent/business-spec/SYSTEM-001/` (v1.18) — UC-V01..V07, BR-V01..V14 (BR-V12, BR-V13 thêm 2026-11-22; BR-V14 thêm 2026-12-22), BC-V01..V07 (BC-V05 sửa 2026-11-14 — trận ngoài hệ thống; BC-V04 sửa 2026-11-22), BC-U02, Business_Rules §2.6, §5.1/§5.4, AC-V01..V07 |
-| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-09 · v1.0 (baseline) · hiện tại **v7.2** (developer · 2026-12-23) — lịch sử thay đổi: `CHANGELOG.md` |
+| Quyết định liên quan | [ADR-0021](../../decisions/0021-r2-presigned-direct-upload.md) — ảnh lưu trên Cloudflare R2, FE upload thẳng lên R2 bằng link có hạn do backend cấp |
+| Spec nghiệp vụ | `docs/agent/business-spec/SYSTEM-001/` (v1.19) — UC-V01..V07, BR-V01..V15 (BR-V12, BR-V13 thêm 2026-11-22; BR-V14 thêm 2026-12-22; BR-V15 thêm 2026-12-25), BC-V01..V07 (BC-V05 sửa 2026-11-14 — trận ngoài hệ thống; BC-V04 sửa 2026-11-22), BC-U02, Business_Rules §2.6, §5.1/§5.4, AC-V01..V08 |
+| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-09 · v1.0 (baseline) · hiện tại **v8.0** (solution-architect · 2026-12-24; developer đồng bộ với code 2026-12-25) — lịch sử thay đổi: `CHANGELOG.md` |
 
 ## 1. Tổng quan
 
@@ -22,7 +22,7 @@ Người dùng thêm địa điểm sân (có hiệu lực ngay, không chờ du
 - Cách xử lý `401 AUTH_001` và lỗi hệ thống `SYS_*`: theo USER-001 `API_Spec.md` §1.2 "Lỗi chung".
 - **Admin** = tài khoản có role `ADMIN` trong access token. **Người tạo** = user có id bằng `createdById` của địa điểm. FE so `createdById` với id user đang đăng nhập và role để quyết định hiện nút (§3); backend vẫn kiểm lại.
 - Id là UUID dạng chuỗi. Thời gian là chuỗi ISO-8601 giờ Việt Nam, **không** kèm múi giờ (vd `"2026-11-09T10:00:00"`) — SYSTEM-002 `API_Spec.md` §1.1. Toạ độ là số thập phân.
-- Enum viết UPPERCASE, phân biệt hoa thường (§4.1); riêng `format` ảnh viết thường.
+- Enum viết UPPERCASE, phân biệt hoa thường (§4.1); riêng `contentType` của ảnh viết thường.
 - User đã xoá tài khoản (ADR-0002 sửa đổi 2026-11-12, SYSTEM-001 v1.7 BC-U02; quy tắc chung: USER-001 `API_Spec.md` §1.1):
   - Endpoint thường (ngoài `/api/v1/admin/**`, kể cả khi người gọi là Admin — vd 2.3, 2.12): che tên → `"Người dùng đã xóa"`; id giữ nguyên.
   - **Mọi endpoint `/api/v1/admin/**`:** không che — tên thật, mỗi field tên user có cờ `is…Deleted` đi kèm (`true` = đã xoá tài khoản; `false` cả khi field tên là `null`). Ở mã này: 2.8–2.9 (`reporterName` + `isReporterDeleted`, `handledByName` + `isHandledByDeleted`), 2.10–2.11 (`createdByName` + `isCreatedByDeleted`, đối tượng AdminVenue §4.8); 2.14 không có field tên user. Các response Admin của mã này không có field ảnh của user.
@@ -39,8 +39,8 @@ Người dùng thêm địa điểm sân (có hiệu lực ngay, không chờ du
 | 2.1 | `POST /api/v1/venues` | Thêm địa điểm | Mọi user | 201 |
 | 2.2 | `GET /api/v1/venues` | Danh sách / tìm / gợi ý địa điểm gần (chỉ `ACTIVE`) | Mọi user | 200 |
 | 2.3 | `GET /api/v1/venues/{venueId}` | Xem chi tiết địa điểm | Mọi user | 200 |
-| 2.4 | `POST /api/v1/venues/{venueId}/image-upload-signatures` | Thêm ảnh — Bước 1: xin chữ ký upload | Mọi user (địa điểm `INACTIVE`: chỉ Admin) | 200 |
-| 2.5 | `POST /api/v1/venues/{venueId}/images` | Thêm ảnh — Bước 3: lưu ảnh đã upload | Chính người đã xin chữ ký ở 2.4 | 201 |
+| 2.4 | `POST /api/v1/venues/{venueId}/image-upload-signatures` | Thêm ảnh — Bước 1: xin link upload | Mọi user (địa điểm `INACTIVE`: chỉ Admin) | 200 |
+| 2.5 | `POST /api/v1/venues/{venueId}/images` | Thêm ảnh — Bước 3: lưu ảnh đã upload | Chính người đã xin link ở 2.4 | 201 |
 | 2.6 | `PATCH /api/v1/venues/{venueId}/images/{imageId}/set-primary` | Đặt ảnh làm ảnh chính | Mọi user (địa điểm `INACTIVE`: chỉ Admin) | 200 |
 | 2.7 | `POST /api/v1/venues/{venueId}/reports` | Report địa điểm | User không phải Admin | 201 |
 | 2.8 | `GET /api/v1/admin/venue-reports` | Admin xem report | Admin | 200 |
@@ -158,7 +158,7 @@ GET /api/v1/venues?lat=10.78&lng=106.70&radiusKm=3&page=1&pageSize=20
       "longitude": 106.6991234,
       "venueType": "SEVEN_A_SIDE",
       "status": "ACTIVE",
-      "primaryImageUrl": "https://res.cloudinary.com/demo-cloud/image/upload/v1794193260/arenaflow-dev/venues/01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01/1794193200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a.jpg",
+      "primaryImageUrl": "https://images.example.com/venues/01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01/1794193200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a.webp",
       "distanceKm": 1.24,
       "lastSelectedAt": "2026-11-08T19:30:00"
     }
@@ -213,7 +213,7 @@ GET /api/v1/venues?lat=10.78&lng=106.70&radiusKm=3&page=1&pageSize=20
       {
         "imageId": "01936a20-7d11-7b5c-8e2f-3a4b5c6d7e01",
         "venueId": "01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01",
-        "imageUrl": "https://res.cloudinary.com/demo-cloud/image/upload/v1794193260/arenaflow-dev/venues/01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01/1794193200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a.jpg",
+        "imageUrl": "https://images.example.com/venues/01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01/1794193200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a.webp",
         "isPrimary": true,
         "displayOrder": 1,
         "uploadedById": "01935e10-2b7c-7a44-9e15-6c3d8f2b1a90",
@@ -232,72 +232,87 @@ GET /api/v1/venues?lat=10.78&lng=106.70&radiusKm=3&page=1&pageSize=20
 
 ---
 
-### Luồng thêm ảnh (2.4 → Cloudinary → 2.5)
+### Luồng thêm ảnh (2.4 → R2 → 2.5)
 
-Ảnh không đi qua backend: FE xin chữ ký ở backend, upload file **thẳng lên Cloudinary**, rồi gửi kết quả Cloudinary trả về cho backend để lưu (ADR-0009). Mỗi file ảnh = một lượt đủ 3 bước.
+Ảnh không đi qua backend: FE xin link upload ở backend, upload file **thẳng lên Cloudflare R2**, rồi báo lại `key` cho backend để kiểm tra và lưu (ADR-0021). Mỗi file ảnh = một lượt đủ 3 bước.
 
 ```mermaid
 sequenceDiagram
     participant FE
     participant BE as ArenaFlow API
-    participant CL as Cloudinary
-    FE->>BE: 1. POST /venues/{venueId}/image-upload-signatures
-    BE-->>FE: 200 uploadUrl, apiKey, publicId, timestamp, allowedFormats, overwrite, signature, expiresAt
-    FE->>CL: 2. POST uploadUrl (multipart: file + các tham số đã ký)
-    CL-->>FE: public_id, version, format, signature, …
-    FE->>BE: 3. POST /venues/{venueId}/images { publicId, version, format, signature, isPrimary }
+    participant R2 as Cloudflare R2
+    FE->>BE: 1. POST /venues/{venueId}/image-upload-signatures { contentType, fileSize }
+    BE-->>FE: 200 uploadUrl, headers, key, expiresAt
+    FE->>R2: 2. PUT uploadUrl (headers + nội dung file)
+    R2-->>FE: 200
+    FE->>BE: 3. POST /venues/{venueId}/images { key, isPrimary }
+    BE->>R2: kiểm tra file đã upload
     BE-->>FE: 201 ảnh đã lưu (imageUrl)
 ```
 
-**Trước khi bắt đầu:** địa điểm còn dưới 5 ảnh; người dùng được thêm ảnh (§3.1); file có định dạng `jpg`, `jpeg`, `png` hoặc `webp` (FE nên tự kiểm để báo lỗi sớm; Cloudinary cũng từ chối định dạng khác ở Bước 2); giới hạn dung lượng file chưa chốt — FE nên tự giới hạn `[cần xác nhận #19]`.
+**Trước khi bắt đầu:** địa điểm còn dưới 5 ảnh; người dùng được thêm ảnh (§3.1); file là JPEG, PNG hoặc WebP, tối đa **5 MB** (5 242 880 byte). Hệ thống không thu nhỏ ảnh → FE nên thu nhỏ và nén trước (gợi ý ≤ 500 KB), đồng thời bỏ metadata của ảnh (vd vị trí chụp) vì ảnh được hiển thị công khai nguyên trạng.
 
-**Bước 1 — Xin chữ ký (2.4):** nhận UploadSignature (§4.5). Mỗi chữ ký dùng cho **một** file. Mỗi lần xin chữ ký tính vào giới hạn 20 lần / 10 phút của người dùng (2.4) → chỉ xin khi người dùng đã chọn file.
+**Bước 1 — Xin link (2.4):** gửi loại và dung lượng của **file sẽ upload** (sau khi nén), nhận UploadLink (§4.5). Mỗi link dùng cho **một** file. Mỗi lần xin link tính vào giới hạn 20 lần / 10 phút của người dùng (2.4) → chỉ xin khi người dùng đã chọn file.
 
-**Bước 2 — Upload lên Cloudinary:** `POST` `multipart/form-data` tới `uploadUrl` với **đúng** các field sau, giá trị lấy nguyên từ response 2.4. Gửi sai dạng giá trị thì chữ ký không khớp và Cloudinary từ chối.
+**Bước 2 — Upload lên R2:** `PUT` tới `uploadUrl`, body là **nội dung file** (không phải `multipart/form-data`), kèm **đúng** mọi header trong `headers`.
 
-| Field multipart gửi Cloudinary | Lấy từ response 2.4 | Ghi chú |
+```js
+const res = await fetch(uploadUrl, { method: "PUT", headers, body: file });
+if (!res.ok) throw new Error(`Upload lỗi ${res.status}`);
+```
+
+- Không sửa `uploadUrl`, không sửa hay bỏ header trong `headers`, không gửi header `Authorization` của ArenaFlow tới R2.
+- File phải đúng dung lượng `fileSize` đã khai ở Bước 1. Trình duyệt tự gửi `Content-Length`.
+- Bắt đầu upload trước `expiresAt` (10 phút sau khi xin link).
+
+| R2 trả về ở Bước 2 | Nghĩa | FE nên làm gì |
 |---|---|---|
-| `file` | — | File ảnh người dùng chọn |
-| `api_key` | `apiKey` | |
-| `timestamp` | `timestamp` | Số nguyên thập phân, giữ nguyên giá trị nhận từ 2.4 (vd `1794193200`) |
-| `public_id` | `publicId` | Không sửa, không thêm đuôi file |
-| `allowed_formats` | `allowedFormats` | Nguyên chuỗi, vd `jpg,jpeg,png,webp` |
-| `overwrite` | `overwrite` | Đúng chuỗi `false` (chữ thường) |
-| `signature` | `signature` | |
+| `200` | Đã upload | Sang Bước 3 |
+| `403` | Link hết hạn; header, loại file hoặc dung lượng khác lúc xin link | Xin link mới (Bước 1) rồi upload lại |
+| `412` | Link này đã upload xong một file trước đó | Gửi lại cùng file sau lỗi mạng → sang Bước 3. File khác → xin link mới |
+| Lỗi mạng / `5xx` | Chưa rõ đã upload chưa | Gửi lại cùng file bằng link cũ khi còn hạn |
 
-**Không gửi thêm tham số nào khác** (vd `folder`, `tags`, `upload_preset`, `transformation`): Cloudinary kiểm chữ ký trên mọi tham số gửi kèm (trừ `file`, `cloud_name`, `resource_type`, `api_key`), thêm tham số làm chữ ký không khớp ([Cloudinary — Authentication signatures](https://cloudinary.com/documentation/authentication_signatures)). Upload phải thực hiện trước `expiresAt` (chữ ký hết hạn 1 giờ sau `timestamp`).
+Lỗi của R2 không có mã lỗi ArenaFlow. Trình duyệt có thể không đọc được mã trạng thái của một số lỗi R2 (chỉ thấy lỗi mạng) → sau một lần gửi lại vẫn lỗi thì xin link mới.
 
-Từ JSON Cloudinary trả về, lấy `public_id`, `version`, `format`, `signature` (các field khác bỏ qua). `signature` này là chữ ký của Cloudinary, **khác** `signature` ở 2.4.
+**Bước 3 — Lưu ảnh (2.5):** gọi ngay, bằng **chính tài khoản đã xin link**, trong hạn xác nhận (6 giờ kể từ lúc xin link). FE không tự dựng hay gửi URL ảnh; dùng `imageUrl` trong response 2.5. File đã lên R2 nhưng không lưu được ở Bước 3 (bỏ ngang, quá hạn, bị từ chối) không hiện ở địa điểm; FE không cần và không thể xoá.
 
-**Bước 3 — Lưu ảnh (2.5):** gọi ngay, bằng **chính tài khoản đã xin chữ ký**, trong hạn xác nhận (hiện là 6 giờ kể từ `timestamp`). FE không tự dựng hay gửi URL ảnh; dùng `imageUrl` trong response 2.5.
-
-Cloudinary trả lỗi ở Bước 2 (không có mã lỗi ArenaFlow; vd quá `expiresAt`, chữ ký không khớp, file ngoài `allowedFormats`) → FE xin chữ ký mới (Bước 1) rồi upload lại (với file sai định dạng: chọn file hợp lệ). **Mỗi file phải xin chữ ký mới:** dùng lại chữ ký cho file khác thì Cloudinary **không báo lỗi** mà trả lại ảnh cũ đã upload bằng chữ ký đó (không ghi đè); khi đó 2.5 trả `409 VENUE_006` (hoặc lưu ảnh cũ nếu ảnh cũ chưa được lưu) và file mới **không** được lưu. File đã lên Cloudinary nhưng không lưu được ở Bước 3 (bỏ ngang, quá hạn, bị từ chối) không hiện ở địa điểm; FE không cần và không thể xoá ảnh trên Cloudinary.
-
-### 2.4. Xin chữ ký upload ảnh — `POST /api/v1/venues/{venueId}/image-upload-signatures`
+### 2.4. Xin link upload ảnh — `POST /api/v1/venues/{venueId}/image-upload-signatures`
 
 **Dùng khi:** người dùng chọn file ảnh để thêm vào địa điểm (Bước 1 của luồng thêm ảnh; UC-V02 bước 1–2).
 **Ai gọi được:** mọi user khi địa điểm `ACTIVE`; chỉ Admin khi địa điểm `INACTIVE` (BR-V07).
 
-**Path params:** `venueId` (UUID, bắt buộc). **Request body:** không có.
+**Path params:** `venueId` (UUID, bắt buộc).
 
-Không tạo dữ liệu; gọi lặp an toàn trong giới hạn số lần gọi bên dưới (mỗi lần nhận `publicId` mới). Giới hạn 5 ảnh được kiểm ở đây và kiểm lại ở 2.5. `publicId` là chuỗi do backend sinh, gắn với địa điểm trên path và với người gọi — FE không phân tích hay sửa chuỗi này.
+**Request body** (v8.0)
 
-**Giới hạn số lần gọi (v7.0):** mỗi người dùng tối đa **20 lần trong 10 phút gần nhất**, tính chung mọi địa điểm, áp cả Admin. Mọi lần gọi đều tính, kể cả lần bị lỗi `VENUE_001`, `VENUE_002`, `VENUE_003`, `VENUE_012`; lần gọi bị `401 AUTH_001`, `400 VALIDATION_ERROR` (`venueId` không phải UUID) hoặc bị từ chối `429` không tính. Vượt → `429 VENUE_019` kèm header `Retry-After` (BR-V14). Chỉ 2.4 bị giới hạn; 2.5 không.
+| Field | Kiểu | Bắt buộc | Ràng buộc | Ví dụ |
+|---|---|---|---|---|
+| `contentType` | string | Có | `image/jpeg` \| `image/png` \| `image/webp` (chữ thường) | `"image/webp"` |
+| `fileSize` | integer | Có | > 0; dung lượng file tính bằng byte; quá 5 242 880 → `VENUE_020` | `482133` |
 
-**Response 200** — UploadSignature (§4.5).
+```json
+{
+  "contentType": "image/webp",
+  "fileSize": 482133
+}
+```
+
+Không tạo dữ liệu; gọi lặp an toàn trong giới hạn số lần gọi bên dưới (mỗi lần nhận `key` mới). Giới hạn 5 ảnh được kiểm ở đây và kiểm lại ở 2.5. `key` là chuỗi do backend sinh, gắn với địa điểm trên path và với người gọi — FE không phân tích hay sửa chuỗi này.
+
+**Giới hạn số lần gọi (v7.0):** mỗi người dùng tối đa **20 lần trong 10 phút gần nhất**, tính chung mọi địa điểm, áp cả Admin. Mọi lần gọi đều tính, kể cả lần bị lỗi `VENUE_001`, `VENUE_002`, `VENUE_003`, `VENUE_012`, `VENUE_020`; lần gọi bị `401 AUTH_001`, `400 VALIDATION_ERROR` hoặc bị từ chối `429` không tính. Vượt → `429 VENUE_019` kèm header `Retry-After` (BR-V14). Chỉ 2.4 bị giới hạn; 2.5 không.
+
+**Response 200** — UploadLink (§4.5).
 
 ```json
 {
   "data": {
-    "uploadUrl": "https://api.cloudinary.com/v1_1/demo-cloud/image/upload",
-    "cloudName": "demo-cloud",
-    "apiKey": "123456789012345",
-    "publicId": "arenaflow-dev/venues/01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01/1794193200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a",
-    "timestamp": 1794193200,
-    "allowedFormats": "jpg,jpeg,png,webp",
-    "overwrite": false,
-    "signature": "3f9c1e7a5b2d4c6e8f0a1b3c5d7e9f1a2b4c6d8e",
-    "expiresAt": "2026-11-09T11:00:00"
+    "uploadUrl": "https://<account-id>.r2.cloudflarestorage.com/arenaflow-dev/venues/01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01/1794193200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=600&X-Amz-Signature=…",
+    "headers": {
+      "Content-Type": "image/webp",
+      "If-None-Match": "*"
+    },
+    "key": "venues/01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01/1794193200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a.webp",
+    "expiresAt": "2026-11-09T10:10:00"
   }
 }
 ```
@@ -306,8 +321,10 @@ Không tạo dữ liệu; gọi lặp an toàn trong giới hạn số lần g�
 
 | HTTP | Mã | Khi nào | FE nên làm gì |
 |---|---|---|---|
+| 400 | `VALIDATION_ERROR` | `venueId` không phải UUID; thiếu field / sai kiểu; `contentType` ngoài danh sách; `fileSize` ≤ 0 | Báo "Chỉ nhận ảnh JPEG, PNG, WebP" khi lỗi ở `contentType`; còn lại là lỗi ghép dữ liệu ở FE |
 | 429 | `VENUE_019` | Người gọi đã gọi 2.4 đủ 20 lần trong 10 phút gần nhất (tính chung mọi địa điểm, kể cả Admin) — v7.0. Header `Retry-After` = số giây (số nguyên ≥ 1) đến khi gọi lại được | Hiện "Bạn thêm ảnh quá nhanh, vui lòng thử lại sau"; tạm khoá nút thêm ảnh trong `Retry-After` giây (không đọc được header → 600 giây `[cần xác nhận #20]`); không tự gọi lại liên tục |
 | 503 | `VENUE_012` | Dịch vụ lưu ảnh chưa sẵn sàng ở server | Báo "tạm thời không thêm được ảnh", cho thử lại sau; không chặn các chức năng khác |
+| 400 | `VENUE_020` | `fileSize` quá 5 MB (v8.0) | Nén ảnh nhỏ hơn hoặc báo người dùng chọn ảnh khác; nên tự kiểm trước khi gọi |
 | 404 | `VENUE_001` | Địa điểm không tồn tại | Báo, quay về danh sách |
 | 422 | `VENUE_002` | Địa điểm `INACTIVE` và người gọi không phải Admin | Ẩn nút thêm ảnh; tải lại chi tiết (2.3) |
 | 422 | `VENUE_003` | Địa điểm đã có 5 ảnh (BR-V02) | Báo "Tối đa 5 ảnh mỗi địa điểm"; ẩn nút thêm ảnh |
@@ -316,27 +333,21 @@ Không tạo dữ liệu; gọi lặp an toàn trong giới hạn số lần g�
 
 ### 2.5. Lưu ảnh đã upload — `POST /api/v1/venues/{venueId}/images`
 
-**Dùng khi:** ngay sau khi upload lên Cloudinary thành công (Bước 3 của luồng thêm ảnh; UC-V02 bước 3–5).
-**Ai gọi được:** chính user đã gọi 2.4 để lấy chữ ký cho `publicId` này; địa điểm `INACTIVE` → chỉ Admin.
+**Dùng khi:** ngay sau khi upload lên R2 thành công (Bước 3 của luồng thêm ảnh; UC-V02 bước 3–5).
+**Ai gọi được:** chính user đã gọi 2.4 để lấy link cho `key` này; địa điểm `INACTIVE` → chỉ Admin.
 
-**Path params:** `venueId` (UUID, bắt buộc) — phải là địa điểm đã xin chữ ký.
+**Path params:** `venueId` (UUID, bắt buộc) — phải là địa điểm đã xin link.
 
 **Request body**
 
 | Field | Kiểu | Bắt buộc | Ràng buộc | Ví dụ |
 |---|---|---|---|---|
-| `publicId` | string | Có | Không rỗng; ≤ 255 ký tự; = `public_id` Cloudinary trả về | `"arenaflow-dev/venues/01936a1c-…/1794193200-q8Zr…-Jc4N…"` |
-| `version` | integer | Có | > 0; = `version` Cloudinary trả về, gửi dạng số nguyên JSON — không chuỗi, không `.0` (SYSTEM-002 `API_Spec.md` §2) | `1794193260` |
-| `format` | string | Có | `jpg` \| `jpeg` \| `png` \| `webp` (chữ thường, như Cloudinary trả) | `"jpg"` |
-| `signature` | string | Có | Không rỗng; ≤ 128 ký tự; = `signature` Cloudinary trả về | `"b7e2c4a9d1f3e5a7c9b1d3f5a7c9e1b3d5f7a9c1"` |
+| `key` | string | Có | Không rỗng; ≤ 255 ký tự; = `key` nhận từ 2.4, giữ nguyên | `"venues/01936a1c-…/1794193200-q8Zr…-Jc4N….webp"` |
 | `isPrimary` | boolean | Không | Mặc định `false` | `true` |
 
 ```json
 {
-  "publicId": "arenaflow-dev/venues/01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01/1794193200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a",
-  "version": 1794193260,
-  "format": "jpg",
-  "signature": "b7e2c4a9d1f3e5a7c9b1d3f5a7c9e1b3d5f7a9c1",
+  "key": "venues/01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01/1794193200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a.webp",
   "isPrimary": true
 }
 ```
@@ -351,7 +362,7 @@ Không tạo dữ liệu; gọi lặp an toàn trong giới hạn số lần g�
   "data": {
     "imageId": "01936a20-7d11-7b5c-8e2f-3a4b5c6d7e01",
     "venueId": "01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01",
-    "imageUrl": "https://res.cloudinary.com/demo-cloud/image/upload/v1794193260/arenaflow-dev/venues/01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01/1794193200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a.jpg",
+    "imageUrl": "https://images.example.com/venues/01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01/1794193200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a.webp",
     "isPrimary": true,
     "displayOrder": 1,
     "uploadedById": "01935e10-2b7c-7a44-9e15-6c3d8f2b1a90",
@@ -364,13 +375,14 @@ Không tạo dữ liệu; gọi lặp an toàn trong giới hạn số lần g�
 
 | HTTP | Mã | Khi nào | FE nên làm gì |
 |---|---|---|---|
-| 400 | `VALIDATION_ERROR` | Thiếu field / sai kiểu / `format` ngoài danh sách | Lỗi ghép dữ liệu ở FE — kiểm lại cách lấy field từ response Cloudinary |
-| 503 | `VENUE_012` | Dịch vụ lưu ảnh chưa sẵn sàng ở server | Báo thử lại sau |
-| 400 | `VENUE_005` | `publicId` không phải do backend cấp cho địa điểm này; người gọi khác người đã xin chữ ký; quá hạn xác nhận (6 giờ kể từ `timestamp`); `version`/`signature` không khớp kết quả Cloudinary | Không gửi lại cùng dữ liệu; làm lại từ đầu (2.4 → upload → 2.5) |
+| 400 | `VALIDATION_ERROR` | Thiếu `key` / sai kiểu | Lỗi ghép dữ liệu ở FE — gửi đúng `key` nhận từ 2.4 |
+| 503 | `VENUE_012` | Dịch vụ lưu ảnh chưa sẵn sàng, hoặc backend không kiểm tra được file trên R2 lúc này | Gọi lại 2.5 với cùng `key` sau vài giây (không cần upload lại); vẫn lỗi → báo thử lại sau |
+| 400 | `VENUE_005` | `key` không phải do backend cấp cho địa điểm này; người gọi khác người đã xin link; quá hạn xác nhận (6 giờ); chưa có file nào được upload bằng link đó; nội dung file không đúng loại đã khai | Không gửi lại cùng dữ liệu; làm lại từ đầu (2.4 → upload → 2.5). Lặp lại với cùng file → báo người dùng chọn ảnh khác |
+| 400 | `VENUE_020` | File đã upload quá 5 MB (v8.0) | Nén ảnh nhỏ hơn rồi làm lại từ đầu |
 | 404 | `VENUE_001` | Địa điểm không tồn tại | Báo, quay về danh sách |
 | 422 | `VENUE_002` | Địa điểm vừa bị ngừng hoạt động và người gọi không phải Admin | Báo, tải lại chi tiết (2.3) |
 | 422 | `VENUE_003` | Địa điểm đã đủ 5 ảnh (người khác vừa thêm) | Báo "Tối đa 5 ảnh mỗi địa điểm", tải lại chi tiết |
-| 409 | `VENUE_006` | `publicId` này đã được lưu (gửi lặp) | Coi như đã lưu thành công; tải lại chi tiết (2.3) để hiển thị |
+| 409 | `VENUE_006` | `key` này đã được lưu (gửi lặp) | Coi như đã lưu thành công; tải lại chi tiết (2.3) để hiển thị |
 
 **Gửi lại khi lỗi mạng / timeout:** gọi lại 2.5 với cùng dữ liệu (trong hạn xác nhận). Nhận `409 VENUE_006` = lần trước đã lưu. Nếu ảnh vừa lưu là ảnh thứ 5, lần gửi lại có thể nhận `422 VENUE_003` dù lần trước đã thành công → tải lại 2.3 để biết chắc.
 
@@ -393,7 +405,7 @@ Không tạo dữ liệu; gọi lặp an toàn trong giới hạn số lần g�
     {
       "imageId": "01936a20-7d11-7b5c-8e2f-3a4b5c6d7e01",
       "venueId": "01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01",
-      "imageUrl": "https://res.cloudinary.com/demo-cloud/image/upload/v1794193260/arenaflow-dev/venues/01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01/1794193200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a.jpg",
+      "imageUrl": "https://images.example.com/venues/01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01/1794193200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a.webp",
       "isPrimary": false,
       "displayOrder": 1,
       "uploadedById": "01935e10-2b7c-7a44-9e15-6c3d8f2b1a90",
@@ -402,7 +414,7 @@ Không tạo dữ liệu; gọi lặp an toàn trong giới hạn số lần g�
     {
       "imageId": "01936a22-0c3e-7a9d-b1f2-4c5d6e7f8a02",
       "venueId": "01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01",
-      "imageUrl": "https://res.cloudinary.com/demo-cloud/image/upload/v1794193500/arenaflow-dev/venues/01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01/1794193440-Lm3Kp9Qr2St5Uv8Wx1Yz4a-Bc7De0Fg3Hi6Jk9Lm2No5p.png",
+      "imageUrl": "https://images.example.com/venues/01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01/1794193440-Lm3Kp9Qr2St5Uv8Wx1Yz4a-Bc7De0Fg3Hi6Jk9Lm2No5p.png",
       "isPrimary": true,
       "displayOrder": 2,
       "uploadedById": "01935f77-3c2d-7e1f-8a9b-0c1d2e3f4a5b",
@@ -763,7 +775,7 @@ Xoá vĩnh viễn, không khôi phục được. Xoá ảnh chính khi còn ản
     {
       "imageId": "01936a22-0c3e-7a9d-b1f2-4c5d6e7f8a02",
       "venueId": "01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01",
-      "imageUrl": "https://res.cloudinary.com/demo-cloud/image/upload/v1794193500/arenaflow-dev/venues/01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01/1794193440-Lm3Kp9Qr2St5Uv8Wx1Yz4a-Bc7De0Fg3Hi6Jk9Lm2No5p.png",
+      "imageUrl": "https://images.example.com/venues/01936a1c-4b2e-7f3a-9c5d-2e8f4a6b1c01/1794193440-Lm3Kp9Qr2St5Uv8Wx1Yz4a-Bc7De0Fg3Hi6Jk9Lm2No5p.png",
       "isPrimary": true,
       "displayOrder": 2,
       "uploadedById": "01935f77-3c2d-7e1f-8a9b-0c1d2e3f4a5b",
@@ -886,7 +898,7 @@ User không có endpoint xem lại report của mình; trạng thái report ch�
 | Bộ lọc `status` của 2.2 | `ACTIVE` | Chỉ nhận `ACTIVE` (mặc định); `INACTIVE` / `ALL` → `400 VENUE_018` |
 | Bộ lọc `status` của 2.14 | `ACTIVE` \| `INACTIVE` \| `ALL` | `ALL` = cả hai trạng thái (mặc định) |
 | Bộ lọc `status` của 2.8 | `PENDING` \| `VERIFIED` \| `REJECTED` \| `ALL` | `ALL` = mọi trạng thái |
-| `format` (ảnh, chữ thường) | `jpg` \| `jpeg` \| `png` \| `webp` | Định dạng ảnh được nhận |
+| `contentType` (ảnh, chữ thường) | `image/jpeg` \| `image/png` \| `image/webp` | Loại file ảnh được nhận (2.4) |
 
 ### 4.2. Venue — chi tiết địa điểm (2.1, 2.3, 2.12)
 
@@ -912,7 +924,7 @@ User không có endpoint xem lại report của mình; trạng thái report ch�
 | Field | Kiểu | Ghi chú |
 |---|---|---|
 | `venueId`, `venueName`, `address`, `latitude`, `longitude`, `venueType`, `status`, `lastSelectedAt` | | Cùng nghĩa §4.2 |
-| `primaryImageUrl` | string \| `null` | URL ảnh chính; `null` khi chưa có ảnh |
+| `primaryImageUrl` | string \| `null` | URL ảnh chính; `null` khi chưa có ảnh, hoặc khi server chưa cấu hình dịch vụ lưu ảnh → hiện ảnh mặc định |
 | `distanceKm` | number \| `null` | Khoảng cách (km) tới `lat`/`lng`, làm tròn 2 chữ số thập phân; `null` khi không gửi toạ độ; luôn `null` ở 2.14 |
 
 ### 4.4. VenueImage — ảnh (2.3, 2.5, 2.6, 2.13)
@@ -921,29 +933,22 @@ User không có endpoint xem lại report của mình; trạng thái report ch�
 |---|---|---|
 | `imageId` | UUID | |
 | `venueId` | UUID | |
-| `imageUrl` | string | URL ảnh trên Cloudinary do backend tạo; hiển thị trực tiếp |
+| `imageUrl` | string \| `null` | URL công khai của ảnh do backend tạo; hiển thị trực tiếp, không cần token. Tên miền có thể đổi → không lưu lâu dài ở FE. `null` chỉ khi server chưa cấu hình dịch vụ lưu ảnh → hiện ảnh mặc định |
 | `isPrimary` | boolean | Đúng 1 ảnh `true` khi địa điểm có ảnh |
 | `displayOrder` | integer | Thứ tự hiển thị tăng dần; có thể không liên tục |
 | `uploadedById` | UUID | Người đã thêm ảnh |
 | `createdAt` | datetime | |
 
-Không trả `publicId`.
+Không trả `key`.
 
-### 4.5. UploadSignature — chữ ký upload (2.4)
+### 4.5. UploadLink — link upload (2.4)
 
 | Field | Kiểu | Ghi chú |
 |---|---|---|
-| `uploadUrl` | string | URL FE `POST` file tới (Cloudinary) |
-| `cloudName` | string | Tên cloud Cloudinary (đã có trong `uploadUrl`) |
-| `apiKey` | string | Gửi Cloudinary dưới tên `api_key`; không phải bí mật |
-| `publicId` | string | Gửi Cloudinary dưới tên `public_id`; FE không sửa |
-| `timestamp` | integer | Unix giây; gửi Cloudinary dạng số nguyên thập phân, giữ nguyên giá trị |
-| `allowedFormats` | string | Gửi Cloudinary dưới tên `allowed_formats`, vd `"jpg,jpeg,png,webp"` |
-| `overwrite` | boolean | Luôn `false`; gửi Cloudinary đúng chuỗi `false` (chữ thường) |
-| `signature` | string | Chữ ký backend cấp; gửi Cloudinary |
-| `expiresAt` | datetime | Hạn chót upload lên Cloudinary (1 giờ sau `timestamp`), giờ Việt Nam không kèm múi giờ |
-
-`timestamp` và `overwrite` giữ đúng tên tham số Cloudinary nên không theo quy ước hậu tố `…At` / tiền tố `is…` của `api-convention.md` §10; thời điểm dạng ISO là `expiresAt`.
+| `uploadUrl` | string | URL FE `PUT` file tới (R2). Ai có URL này đều upload được một file trong thời hạn → không ghi log, không chia sẻ |
+| `headers` | object (tên header → giá trị, đều là string) | Mọi header FE phải gửi kèm `PUT`, giữ nguyên tên và giá trị |
+| `key` | string | Gửi lại ở 2.5; FE không sửa |
+| `expiresAt` | datetime | Hạn chót bắt đầu upload (10 phút sau khi xin link), giờ Việt Nam không kèm múi giờ |
 
 ### 4.6. VenueReport — report vừa gửi (2.7)
 
@@ -1004,6 +1009,7 @@ Các endpoint không thuộc `/api/v1/admin/**` (2.1, 2.3, 2.12) vẫn trả Ven
 | `VENUE_017` | 403 | "Chỉ quản trị viên được nhập số điện thoại và website của địa điểm" | 2.1, 2.12 |
 | `VENUE_018` | 400 | "Danh sách này chỉ gồm địa điểm đang hoạt động; quản trị viên dùng danh sách quản trị" | 2.2 |
 | `VENUE_019` | 429 | "Bạn thêm ảnh quá nhanh, vui lòng thử lại sau" | 2.4 (v7.0; kèm header `Retry-After`) |
+| `VENUE_020` | 400 | "Ảnh vượt quá dung lượng cho phép" | 2.4, 2.5 (v8.0) |
 
 **Mã dùng lại** (message theo mục "Mã lỗi" của USER-001 `API_Spec.md`): `VALIDATION_ERROR` (400, mọi endpoint) · `AUTH_001` (401, mọi endpoint) · `AUTH_004` (403, 2.8–2.11, 2.14) · `USER_001` (404, 2.1) · `USER_002` (400, 2.1, 2.12 — "Khu vực không hợp lệ") · `SYS_*` (`api-convention.md` §6). FE nên làm gì: `AUTH_001`, `SYS_*` → theo USER-001 `API_Spec.md` §1.2 "Lỗi chung"; `AUTH_004` → ẩn chức năng quản trị. `VENUE_013` / `VENUE_015` / `VENUE_017` (403) là từ chối theo quy tắc của địa điểm; `AUTH_004` (403) là endpoint chỉ dành cho admin.
 
@@ -1018,5 +1024,4 @@ Số thứ tự giữ theo toàn bộ thiết kế VENUE-001; các số không c
 | 5 | Giới hạn spec không nêu: `address` ≤ 500, `detail` ≤ 1000, `phone` `^0[0-9]{9,10}$` | Không chặn |
 | 6 | Admin tạo địa điểm → `createdByType = ADMIN`, `createdById` = admin đó (admin là "người tạo") | Không chặn |
 | 7 | 2.12: `""` = xoá field tuỳ chọn, `null` = giữ nguyên (`phone` / `website`: chỉ Admin — BR-V12) | Không chặn |
-| 19 | Giới hạn dung lượng file ảnh chưa chốt (chữ ký upload không giới hạn được dung lượng; áp giới hạn của gói Cloudinary). FE nên tự giới hạn dung lượng trước khi upload | Không chặn |
 | 20 | Header `Retry-After` của `429 VENUE_019` (v7.0): app chạy trên trình duyệt (khác origin) chỉ đọc được header này khi BE cấu hình CORS cho phép đọc nó — hiện BE chưa có cấu hình CORS (cùng điểm với USER-003 `API_Spec.md` §6 #1). Không đọc được → FE chờ 600 giây (bảng lỗi 2.4) | Không chặn |

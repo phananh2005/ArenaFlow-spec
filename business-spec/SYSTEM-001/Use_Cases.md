@@ -1082,7 +1082,7 @@
 1. Actor chọn "Thêm ảnh"
 2. Actor chọn file ảnh và đánh dấu có phải ảnh chính không
 3. Actor submit
-4. Hệ thống lưu ảnh vào bảng `venue_images` (venue_id, image_url, is_primary, display_order, uploaded_by)
+4. Hệ thống kiểm ảnh (BR-V15) rồi lưu ảnh vào địa điểm, xếp cuối danh sách, ghi nhận người thêm
 5. (Nếu is_primary=true) Hệ thống cập nhật ảnh cũ is_primary=false
 6. Hệ thống hiển thị "Ảnh đã được thêm"
 
@@ -1099,6 +1099,18 @@
 **2b. Actor đã bắt đầu thêm ảnh đủ 20 lần trong 10 phút gần nhất, tính chung mọi địa điểm** (BR-V14; kiểm trước 2a):
 - 2b1. Hệ thống không cho thêm ảnh, báo "Bạn thêm ảnh quá nhanh, vui lòng thử lại sau"
 - 2b2. Quay về bước 1 khi hết thời gian chờ
+
+**2c. File không phải loại ảnh được nhận** (BR-V15; kiểm trước 2b, không tính vào giới hạn 20 lần):
+- 2c1. Hệ thống không cho thêm ảnh, báo chỉ nhận ảnh JPEG, PNG, WebP
+- 2c2. Quay về bước 2
+
+**2d. File quá 5 MB** (BR-V15; kiểm sau 2b, trước 2a, có tính vào giới hạn 20 lần):
+- 2d1. Hệ thống báo "Ảnh vượt quá dung lượng cho phép"
+- 2d2. Quay về bước 2
+
+**4a. Nội dung file không đúng loại ảnh đã khai** (BR-V15):
+- 4a1. Hệ thống không lưu ảnh, báo "Ảnh tải lên không hợp lệ"
+- 4a2. Quay về bước 2
 
 ---
 

@@ -1,5 +1,21 @@
 # CHANGELOG — MATCH-001 Kèo (luồng A, luồng B) & vòng đời kèo
 
+## [v3.6] — 2026-12-25
+
+**Type:** MINOR · **Tóm tắt:** `primaryImageUrl` của địa điểm có thể `null` cả khi server chưa cấu hình dịch vụ lưu ảnh (VENUE-001 v8.0).
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Object Địa điểm, `primaryImageUrl` | Làm rõ | `null` khi chưa có ảnh → `null` khi chưa có ảnh hoặc server chưa cấu hình dịch vụ lưu ảnh | Ảnh chuyển sang Cloudflare R2 | Hiện ảnh mặc định khi `null` (như trước) |
+| 2 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với code | Không |
+| 3 | Header 3 tài liệu thiết kế MATCH-001 | Ghi nhận | v3.5 → v3.6 | Đánh phiên bản theo entry này | Không |
+
+### Ảnh hưởng
+- API contract MATCH-001: không đổi endpoint, field, mã lỗi.
+- Nghiệp vụ / SRS: không đổi.
+
 ## [v3.5] — 2026-12-21
 
 **Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
