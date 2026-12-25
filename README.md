@@ -19,7 +19,7 @@
 | USER-001 | [SRS trong SYSTEM-001](business-spec/SYSTEM-001/) | [API_Spec](api/USER-001/API_Spec.md) | v6.1 | [CHANGELOG](api/USER-001/CHANGELOG.md) |
 | USER-002 | [SRS](business-spec/USER-002/) | [API_Spec](api/USER-002/API_Spec.md) | v4.1 | [CHANGELOG](api/USER-002/CHANGELOG.md) |
 | USER-003 | [SRS](business-spec/USER-003/) | [API_Spec](api/USER-003/API_Spec.md) | v2.4 | [CHANGELOG](api/USER-003/CHANGELOG.md) |
-| USER-004 | [SRS](business-spec/USER-004/) | [API_Spec](api/USER-004/API_Spec.md) | v1.1 | [CHANGELOG](api/USER-004/CHANGELOG.md) |
+| USER-004 | [SRS](business-spec/USER-004/) | [API_Spec](api/USER-004/API_Spec.md) | v1.2 | [CHANGELOG](api/USER-004/CHANGELOG.md) |
 | VENUE-001 | [SRS trong SYSTEM-001](business-spec/SYSTEM-001/) | [API_Spec](api/VENUE-001/API_Spec.md) | v8.1 | [CHANGELOG](api/VENUE-001/CHANGELOG.md) |
 
 - Quy ước API chung: [api/api-convention.md](api/api-convention.md)
