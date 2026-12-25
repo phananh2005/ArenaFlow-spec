@@ -8,7 +8,7 @@
 | Repo | ArenaFlow-be |
 | Quy ước áp dụng | `api-convention.md` (envelope, phân trang, định dạng lỗi, kiểu dữ liệu); quy ước chung USER-001 `API_Spec.md` §1.1, §1.2 và MATCH-001 `API_Spec.md` §1.1; kèo, trạng thái kèo, mã `MATCH_*`: MATCH-001 `API_Spec.md`; cuộc trò chuyện giữa hai đội, mã `CHAT_*`: MATCH-001 `API_Spec.md` §1.6, §5; mã `TEAM_*`, `AUTH_*`: USER-001/USER-002 `API_Spec.md`; hiển thị user đã xoá ở API Admin: [ADR-0002](../../decisions/0002-soft-delete-policy.md) (Sửa đổi 2026-11-12) |
 | Spec nghiệp vụ | `docs/agent/business-spec/SYSTEM-001/` (v1.10) — UC-R01..R07; BR-ME14 (report của mercenary với đội); BR-R01..R10 (BR-R07 trường hợp 3: report qua chat hai đội), BC-R01..R07; BR-N04; Business_Rules §3.1–§3.3, §6, §7, §8.2, §8.4; AC-R01..R08; Scenario 8, 9 |
-| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-13 · v1.0 (baseline) · hiện tại **v2.5** (developer · 2026-12-21) — lịch sử thay đổi: `CHANGELOG.md` |
+| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-13 · v1.0 (baseline) · hiện tại **v2.6** (developer · 2026-12-26) — lịch sử thay đổi: `CHANGELOG.md` |
 
 ## 1. Tổng quan
 
@@ -324,7 +324,7 @@ Trận chưa kết thúc / không diễn ra → `200` với `given = null`, `rec
       "matchId": "01936b20-7d8e-7f90-a1b2-c3d4e5f60708",
       "matchStartsAt": "2026-11-12T18:00:00",
       "direction": "RECEIVED",
-      "counterpartTeam": { "teamId": "01935e10-aaaa-7bbb-8ccc-0d1e2f3a4b5c", "name": "FC Hoa Lư", "avatarUrl": "https://res.cloudinary.com/demo/image/upload/v1/teams/hoalu.jpg" },
+      "counterpartTeam": { "teamId": "01935e10-aaaa-7bbb-8ccc-0d1e2f3a4b5c", "name": "FC Hoa Lư", "avatarUrl": "https://images.example.com/avatars/teams/01935e10-aaaa-7bbb-8ccc-0d1e2f3a4b5c/1798165200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a.webp" },
       "reportType": "NOSHOW",
       "reason": "Đội bạn không đến, không báo trước",
       "status": "DISPUTED",

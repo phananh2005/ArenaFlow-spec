@@ -8,7 +8,7 @@
 | Repo | ArenaFlow-be |
 | Quy ước áp dụng | `api-convention.md` (envelope, phân trang, định dạng lỗi, kiểu dữ liệu) |
 | Spec nghiệp vụ | `docs/agent/business-spec/SYSTEM-001/` (v1.9) — UC-U01..U03, UC-T01..T05, BR-U01..U06, BR-T01..T06, BR-ME18 (xoá tài khoản rút đơn mercenary — v4.1) |
-| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-02 · v1.0 (baseline) · hiện tại **v5.8** (developer · 2026-12-23) — lịch sử thay đổi: `CHANGELOG.md` |
+| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-02 · v1.0 (baseline) · hiện tại **v6.1** (developer · 2026-12-26) — lịch sử thay đổi: `CHANGELOG.md` |
 
 ## 1. Tổng quan
 
@@ -252,7 +252,7 @@ Refresh token **không** bị thu hồi sau khi dùng: dùng lại được tớ
     "providers": [ { "provider": "GOOGLE", "providerUserId": "an.nguyen@example.com" } ],
     "phoneNumber": null,
     "displayName": "Nguyễn Văn A",
-    "avatarUrl": "https://cdn.example.com/avatar/a.png",
+    "avatarUrl": "https://images.example.com/avatars/users/0193a1b2-c3d4-7e5f-8a6b-1c2d3e4f5a01/1798165200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a.webp",
     "bio": "Đá sân 7 tối thứ 4",
     "preferredPosition": "Tiền vệ",
     "dateOfBirth": "1995-05-15",
@@ -281,7 +281,7 @@ Tài khoản vừa tạo: `displayName` = `"User "` + 6 ký tự cuối của `u
 
 ### 2.6. Sửa hồ sơ — `PATCH /api/v1/profile`
 
-**Dùng khi:** lưu màn sửa hồ sơ. Chỉ gửi field muốn đổi; field vắng mặt/`null` giữ nguyên.
+**Dùng khi:** lưu màn sửa hồ sơ. Chỉ gửi field muốn đổi; field vắng mặt/`null` giữ nguyên. Ảnh đại diện không nhận ở đây (v6.0): đổi / xoá theo [`USER-004/API_Spec.md`](../USER-004/API_Spec.md) 2.1–2.3.
 **Ai gọi được:** người đã đăng nhập (chỉ sửa hồ sơ của chính mình).
 
 **Request body** (mọi field tuỳ chọn)
@@ -289,7 +289,6 @@ Tài khoản vừa tạo: `displayName` = `"User "` + 6 ký tự cuối của `u
 | Field | Kiểu | Bắt buộc | Ràng buộc | Ví dụ |
 |---|---|---|---|---|
 | `displayName` | string | Không | Nếu gửi: không chỉ gồm khoảng trắng, ≤ 100 (BR-U03) | `"Nguyễn Văn A"` |
-| `avatarUrl` | string | Không | URL bắt đầu bằng `http://` hoặc `https://` (chữ thường; `HTTPS://`, `ftp:`, `file:`, `javascript:` → 400), ≤ 500 | `"https://cdn.example.com/avatar/a.png"` |
 | `bio` | string | Không | ≤ 1000 | `"Đá sân 7 tối thứ 4"` |
 | `preferredPosition` | string (enum) | Không | `Thủ môn` \| `Hậu vệ` \| `Tiền vệ` \| `Tiền đạo` (BR-U06) | `"Tiền vệ"` |
 | `dateOfBirth` | string (date) | Không | `YYYY-MM-DD`, trong quá khứ, đủ 13 tuổi (BR-U04) | `"1995-05-15"` |
@@ -339,6 +338,8 @@ Tài khoản vừa tạo: `displayName` = `"User "` + 6 ký tự cuối của `u
 **Dùng khi:** người dùng tạo đội mới (UC-T01). Người tạo thành đội trưởng; lịch sử đội trưởng (2.16) có bản ghi đầu tiên với `fromUserId = null`.
 **Ai gọi được:** người đã đăng nhập.
 
+Đội mới luôn có `avatarUrl = null`; đặt ảnh sau khi tạo theo [`USER-004/API_Spec.md`](../USER-004/API_Spec.md) §1.1 (v6.0).
+
 Không chống gửi trùng: tên đội được trùng nên gửi 2 lần tạo 2 đội — FE khoá nút "Tạo" khi đang chờ response.
 
 **Request body**
@@ -346,7 +347,6 @@ Không chống gửi trùng: tên đội được trùng nên gửi 2 lần tạ
 | Field | Kiểu | Bắt buộc | Ràng buộc | Ví dụ |
 |---|---|---|---|---|
 | `teamName` | string | Có | Không chỉ gồm khoảng trắng, ≤ 100, được trùng tên đội khác (BR-T01) | `"Team Alpha"` |
-| `avatarUrl` | string | Không | Như `avatarUrl` của 2.6, ≤ 500 | `null` |
 | `description` | string | Không | ≤ 1000 | `"Đá giao lưu tối thứ 4"` |
 | `skillLevels` | string[] | Không | ≤ 3 phần tử, không trùng, mỗi phần tử thuộc 9 nhãn ở §4.1 (BR-T02). Không gửi → `[]` | `["Nhiệt tình", "Rèn luyện"]` |
 
@@ -479,7 +479,7 @@ GET /api/v1/teams?status=ACTIVE&page=1&pageSize=20
 
 ### 2.11. Sửa thông tin đội — `PATCH /api/v1/teams/{teamId}`
 
-**Dùng khi:** đội trưởng lưu màn sửa đội. Chỉ gửi field muốn đổi; `skillLevels` có mặt → **thay toàn bộ** danh sách (`[]` = xoá hết).
+**Dùng khi:** đội trưởng lưu màn sửa đội. Chỉ gửi field muốn đổi; `skillLevels` có mặt → **thay toàn bộ** danh sách (`[]` = xoá hết). Ảnh đại diện không nhận ở đây (v6.0): đổi / xoá theo [`USER-004/API_Spec.md`](../USER-004/API_Spec.md) 2.4–2.6.
 **Ai gọi được:** đội trưởng của đội; đội phải đang `ACTIVE`.
 
 **Path params:** `teamId` (UUID) — như 2.9.
@@ -489,7 +489,6 @@ GET /api/v1/teams?status=ACTIVE&page=1&pageSize=20
 | Field | Kiểu | Bắt buộc | Ràng buộc | Ví dụ |
 |---|---|---|---|---|
 | `teamName` | string | Không | Nếu gửi: không chỉ gồm khoảng trắng, ≤ 100 | `"Team Alpha FC"` |
-| `avatarUrl` | string | Không | Như 2.8 | `"https://cdn.example.com/team/alpha.png"` |
 | `description` | string | Không | ≤ 1000 | `"Đá giao lưu tối thứ 4, thứ 6"` |
 | `skillLevels` | string[] | Không | Như 2.8 | `["Thi đấu"]` |
 
@@ -727,7 +726,7 @@ GET /api/v1/teams?status=ACTIVE&page=1&pageSize=20
       "teamId": "0193a1c0-1111-7abc-9def-0123456789ab",
       "userId": "0193a1b2-c3d4-7e5f-8a6b-1c2d3e4f5a01",
       "displayName": "Nguyễn Văn A",
-      "avatarUrl": "https://cdn.example.com/avatar/a.png",
+      "avatarUrl": "https://images.example.com/avatars/users/0193a1b2-c3d4-7e5f-8a6b-1c2d3e4f5a01/1798165200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a.webp",
       "role": "CAPTAIN",
       "status": "ACTIVE",
       "joinedAt": "2026-11-02T18:00:00"

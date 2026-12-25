@@ -48,7 +48,7 @@
 **Main Flow:**
 1. User truy cập màn hình hồ sơ cá nhân
 2. Hệ thống hiển thị hồ sơ hiện tại (tên, ảnh, tiểu sử, vị trí ưa thích, ngày sinh, giới tính, khu vực)
-3. User cập nhật thông tin; khu vực chọn từ danh mục tỉnh/thành → phường/xã (UC-U04 — `USER-003`)
+3. User cập nhật thông tin; khu vực chọn từ danh mục tỉnh/thành → phường/xã (UC-U04 — `USER-003`); ảnh đại diện đổi / xóa riêng theo UC-U06, UC-U07 (`USER-004`)
 4. User submit
 5. Hệ thống validate và lưu thay đổi
 6. Hệ thống hiển thị "Cập nhật thành công"
@@ -109,7 +109,7 @@
 
 **Main Flow:**
 1. User chọn "Tạo đội"
-2. User nhập thông tin đội (tên, avatar/logo, mô tả, trình độ — tối đa 3 trong 9 nhãn)
+2. User nhập thông tin đội (tên, mô tả, trình độ — tối đa 3 trong 9 nhãn); ảnh đại diện đội đặt sau khi tạo theo UC-T09 (`USER-004`)
 3. User submit
 4. Hệ thống tạo đội với User làm đội trưởng
 5. Hệ thống hiển thị "Đội đã được tạo"

@@ -1,5 +1,19 @@
 # CHANGELOG — VENUE-001 Quản lý địa điểm sân
 
+## [v8.1] — 2026-12-26
+
+**Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với code USER-004 | Không |
+| 2 | Header 3 tài liệu thiết kế VENUE-001 | Ghi nhận | v8.0 → v8.1 | Đồng bộ phiên bản | Không |
+
+### Ảnh hưởng
+- API contract VENUE-001: không đổi.
+
 ## [v8.0] — 2026-12-24
 
 **Type:** MAJOR (đổi request/response của 2.4 và 2.5, thêm mã lỗi) · **Tóm tắt:** Ảnh chuyển từ Cloudinary sang Cloudflare R2: FE upload bằng `PUT` tới link có hạn, rồi chỉ gửi `key` về backend (ADR-0021).

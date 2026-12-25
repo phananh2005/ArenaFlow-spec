@@ -1,5 +1,36 @@
 # CHANGELOG — USER-001 User & Team Management
 
+## [v6.1] — 2026-12-26
+
+**Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Sửa ví dụ `avatarUrl` theo dạng URL ảnh của ArenaFlow; cập nhật tài liệu nội bộ BE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với code USER-004 | Không |
+| 2 | `API_Spec.md`, ví dụ JSON có `avatarUrl` | Sửa ví dụ | URL mẫu cũ → `https://images.example.com/avatars/…` | Ảnh đại diện nay lưu trên kho ảnh của ArenaFlow (`USER-004`) | Không; kiểu và tên field không đổi |
+| 3 | Header 3 tài liệu thiết kế USER-001 | Ghi nhận | v6.0 → v6.1 | Đồng bộ phiên bản | Không |
+
+### Ảnh hưởng
+- API contract USER-001: không đổi.
+
+## [v6.0] — 2026-12-25
+
+**Type:** MAJOR (bỏ field ở request) · **Tóm tắt:** Ảnh đại diện người dùng và đội không còn nhận bằng đường dẫn; chuyển sang upload file theo `USER-004`.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | 2.6 sửa hồ sơ, 2.8 tạo đội, sửa đội — request | Bỏ field | `avatarUrl` (URL tuỳ ý) → không nhận; còn gửi thì bị bỏ qua, không báo lỗi | Ảnh phải là file đã được hệ thống kiểm tra (`USER-004` BR-U20) | Bỏ field; đổi / xoá ảnh bằng API ở `USER-004/API_Spec.md` |
+| 2 | 2.8 tạo đội — response | Đổi giá trị | `avatarUrl` theo request → luôn `null` | Đội đặt ảnh sau khi tạo | Tạo đội xong mới đặt ảnh |
+| 3 | `avatarUrl` ở mọi response | Đổi giá trị | URL tuỳ ý → URL ảnh của ArenaFlow, hoặc `null` | Như trên | Không lưu URL lâu dài, không ghép thêm tham số |
+
+### Ảnh hưởng
+- API contract: request 2.6, 2.8 và sửa đội không tương thích ngược; response giữ nguyên field và kiểu.
+- Nghiệp vụ / SRS: `USER-004` v1.0, `SYSTEM-001` v1.20.
+
 ## [v5.8] — 2026-12-23
 
 **Type:** MINOR (không đổi endpoint, field, mã lỗi, message của USER-001) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.

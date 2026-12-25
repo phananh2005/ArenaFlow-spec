@@ -9,7 +9,7 @@
 | Quy ước áp dụng | `api-convention.md` (envelope, phân trang, định dạng lỗi, kiểu dữ liệu) |
 | Spec nghiệp vụ | `docs/agent/business-spec/USER-003/` (v1.0 — UC-U04, UC-U05, UC-T07, UC-T08; BR-U07..U17, BR-T15..T21) · `docs/agent/business-spec/SYSTEM-001/` (v1.12) |
 | Phụ thuộc | [`USER-001/API_Spec.md`](../USER-001/API_Spec.md) — hồ sơ, đội, mời / chấp nhận / từ chối lời mời; [`USER-002/API_Spec.md`](../USER-002/API_Spec.md) — giải tán đội, điều kiện xoá tài khoản |
-| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-17 · v1.0 (baseline) · hiện tại **v2.3** (developer · 2026-12-22) — lịch sử thay đổi: `CHANGELOG.md` |
+| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-17 · v1.0 (baseline) · hiện tại **v2.4** (developer · 2026-12-26) — lịch sử thay đổi: `CHANGELOG.md` |
 
 ## 1. Tổng quan
 
@@ -148,7 +148,7 @@ GET /api/v1/teams/0193a1c0-1111-7abc-9def-0123456789ab/invitation-candidates?q=a
       {
         "userId": "0193a1b2-c3d4-7e5f-8a6b-1c2d3e4f5b02",
         "displayName": "An Phạm",
-        "avatarUrl": "https://cdn.example.com/avatar/an.png",
+        "avatarUrl": "https://images.example.com/avatars/users/0193a1b2-c3d4-7e5f-8a6b-1c2d3e4f5b02/1798165200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a.webp",
         "membershipStatus": null
       },
       {
@@ -286,7 +286,7 @@ GET /api/v1/profile/teams?role=CAPTAIN&page=1&pageSize=20
     {
       "teamId": "0193a1c0-3333-7abc-9def-0123456789ef",
       "teamName": "Team Beta",
-      "avatarUrl": "https://cdn.example.com/team/beta.png",
+      "avatarUrl": "https://images.example.com/avatars/teams/0193a1c0-3333-7abc-9def-0123456789ef/1798165200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a.webp",
       "skillLevels": [],
       "status": "INACTIVE",
       "captainName": "Trần Văn C",

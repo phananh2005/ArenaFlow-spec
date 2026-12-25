@@ -1,5 +1,20 @@
 # CHANGELOG — REPUTATION-001 Đánh giá, report, tranh chấp & uy tín đội
 
+## [v2.6] — 2026-12-26
+
+**Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Sửa ví dụ `avatarUrl` theo dạng URL ảnh của ArenaFlow; cập nhật tài liệu nội bộ BE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với code USER-004 | Không |
+| 2 | `API_Spec.md`, ví dụ JSON có `avatarUrl` | Sửa ví dụ | URL mẫu cũ → `https://images.example.com/avatars/…` | Ảnh đại diện nay lưu trên kho ảnh của ArenaFlow (`USER-004`) | Không; kiểu và tên field không đổi |
+| 3 | Header 3 tài liệu thiết kế REPUTATION-001 | Ghi nhận | v2.5 → v2.6 | Đồng bộ phiên bản | Không |
+
+### Ảnh hưởng
+- API contract REPUTATION-001: không đổi.
+
 ## [v2.5] — 2026-12-21
 
 **Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.

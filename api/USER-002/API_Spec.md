@@ -9,7 +9,7 @@
 | Quy ước áp dụng | `api-convention.md` (envelope, phân trang, định dạng lỗi, kiểu dữ liệu) |
 | Spec nghiệp vụ | `docs/agent/business-spec/USER-002/` (UC-T06, UC-U03 sửa, UC-T05 sửa; BR-T06..BR-T14, BC-T02, BC-T06) · `docs/agent/business-spec/SYSTEM-001/` (v1.7) — BC-U02 |
 | Phụ thuộc | [`USER-001/API_Spec.md`](../USER-001/API_Spec.md) — hợp đồng gốc của đội, lời mời, hồ sơ; file này chỉ mô tả phần USER-002 thêm/đổi |
-| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-04 · v1.0 (baseline) · hiện tại **v4.0** (solution-architect · 2026-11-21) — lịch sử thay đổi: `CHANGELOG.md` |
+| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-04 · v1.0 (baseline) · hiện tại **v4.1** (developer · 2026-12-26) — lịch sử thay đổi: `CHANGELOG.md` |
 
 ## 1. Tổng quan
 
@@ -187,7 +187,7 @@ Chỉ gồm người **đã từng tham gia** đội (thành viên `ACTIVE` ho�
       "teamId": "0193a5c2-7e41-7c3a-9f12-4b8e6d2a1c01",
       "userId": "0193a5c0-1b2c-7d3e-8f40-5a6b7c8d9e01",
       "displayName": "Nguyễn Văn A",
-      "avatarUrl": "https://res.cloudinary.com/demo/image/upload/a.jpg",
+      "avatarUrl": "https://images.example.com/avatars/users/0193a5c0-1b2c-7d3e-8f40-5a6b7c8d9e01/1798165200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a.webp",
       "isUserDeleted": false,
       "role": "CAPTAIN",
       "status": "LEFT",
@@ -199,7 +199,7 @@ Chỉ gồm người **đã từng tham gia** đội (thành viên `ACTIVE` ho�
       "teamId": "0193a5c2-7e41-7c3a-9f12-4b8e6d2a1c01",
       "userId": "0193a5c0-1b2c-7d3e-8f40-5a6b7c8d9e02",
       "displayName": "Trần Thị B",
-      "avatarUrl": "https://res.cloudinary.com/demo/image/upload/b.jpg",
+      "avatarUrl": "https://images.example.com/avatars/users/0193a5c0-1b2c-7d3e-8f40-5a6b7c8d9e02/1798165200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a.webp",
       "isUserDeleted": true,
       "role": "MEMBER",
       "status": "LEFT",

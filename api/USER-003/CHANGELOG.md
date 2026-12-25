@@ -1,5 +1,20 @@
 # CHANGELOG — USER-003 Tra cứu cho người dùng
 
+## [v2.4] — 2026-12-26
+
+**Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Sửa ví dụ `avatarUrl` theo dạng URL ảnh của ArenaFlow; cập nhật tài liệu nội bộ BE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với code USER-004 | Không |
+| 2 | `API_Spec.md`, ví dụ JSON có `avatarUrl` | Sửa ví dụ | URL mẫu cũ → `https://images.example.com/avatars/…` | Ảnh đại diện nay lưu trên kho ảnh của ArenaFlow (`USER-004`) | Không; kiểu và tên field không đổi |
+| 3 | Header 3 tài liệu thiết kế USER-003 | Ghi nhận | v2.3 → v2.4 | Đồng bộ phiên bản | Không |
+
+### Ảnh hưởng
+- API contract USER-003: không đổi.
+
 ## [v2.3] — 2026-12-22
 
 **Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message, header) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.

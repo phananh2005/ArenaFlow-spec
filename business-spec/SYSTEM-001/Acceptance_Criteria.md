@@ -130,7 +130,7 @@
 
 **Given:** User đã đăng nhập
 
-**When:** User nhập thông tin đội (tên, avatar, trình độ tối đa 3 nhãn) và submit
+**When:** User nhập thông tin đội (tên, trình độ tối đa 3 nhãn) và submit
 
 **Then:**
 - Đội được tạo với trạng thái active

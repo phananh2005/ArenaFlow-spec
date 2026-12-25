@@ -1,5 +1,20 @@
 # CHANGELOG — USER-002 Giải tán đội & quy tắc xoá tài khoản đội trưởng
 
+## [v4.1] — 2026-12-26
+
+**Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Sửa ví dụ `avatarUrl` theo dạng URL ảnh của ArenaFlow; cập nhật tài liệu nội bộ BE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với code USER-004 | Không |
+| 2 | `API_Spec.md`, ví dụ JSON có `avatarUrl` | Sửa ví dụ | URL mẫu cũ → `https://images.example.com/avatars/…` | Ảnh đại diện nay lưu trên kho ảnh của ArenaFlow (`USER-004`) | Không; kiểu và tên field không đổi |
+| 3 | Header 3 tài liệu thiết kế USER-002 | Ghi nhận | v4.0 → v4.1 | Đồng bộ phiên bản | Không |
+
+### Ảnh hưởng
+- API contract USER-002: không đổi.
+
 ## [v4.0] — 2026-11-21
 
 **Type:** MAJOR (đổi định dạng mọi giá trị thời gian: bỏ `Z`/offset, giá trị theo giờ Việt Nam; đổi `validationErrors[].field` của lỗi đọc body) · **Tóm tắt:** Thời gian theo giờ Việt Nam, không kèm múi giờ; lỗi body sai kiểu trả đúng tên field (SYSTEM-002).
