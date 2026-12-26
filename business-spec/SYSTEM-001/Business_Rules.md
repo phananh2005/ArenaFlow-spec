@@ -9,8 +9,8 @@
 | Rule ID | Mô tả | Khi nào áp dụng |
 |---|---|---|
 | **USER** | | |
-| BR-U01 | Số điện thoại phải là số VN (10 chữ số, bắt đầu 0) | Khi User đăng ký qua Phone OTP hoặc link phone |
-| BR-U02 | Email phải hợp lệ (format email chuẩn); email được chuyển về chữ thường trước khi nhận diện tài khoản — khác hoa/thường không tạo tài khoản mới; email có khoảng trắng đầu/cuối không hợp lệ (2026-11-04) | Khi User đăng ký qua Google/Facebook |
+| BR-U01 | Số điện thoại phải là số VN (10 chữ số, bắt đầu 0). Đăng ký/đăng nhập bằng số điện thoại tạm tắt cho tới khi có dịch vụ gửi SMS thật (2026-12-26) | Khi User đăng ký qua Phone OTP hoặc link phone |
+| BR-U02 | Tài khoản đăng ký qua Google/Facebook được nhận diện theo ID người dùng do Google/Facebook xác nhận, không theo email; hệ thống không lưu email. Một ID chỉ gắn với một tài khoản. Cùng một người dùng Google và Facebook là hai tài khoản, kể cả khi trùng email (sửa 2026-12-26, thay quy tắc nhận diện theo email 2026-11-04) | Khi User đăng ký/đăng nhập qua Google/Facebook |
 | BR-U03 | Tên hiển thị không được để trống, tối đa 100 ký tự | Khi User cập nhật hồ sơ |
 | BR-U04 | Ngày sinh phải trong quá khứ và User ≥13 tuổi | Khi User cập nhật hồ sơ |
 | BR-U05 | Khu vực phải chọn từ danh mục Vietnam Administrative Units (phường/xã) | Khi User cập nhật hồ sơ |

@@ -6,7 +6,7 @@
 | **Ngày** | 2026-11-02 |
 | **Người quyết định** | Product Owner (chốt tham số) · solution-architect (đề xuất) |
 | **Liên quan** | ADR-0002 · `docs/agent/design/USER-001/` · `docs/agent/security-backend.md` |
-| **Sửa đổi** | 2026-11-04 — ghi rõ rủi ro mạo danh do OAuth/OTP mock; cấm deploy ra môi trường truy cập từ ngoài khi còn mock |
+| **Sửa đổi** | 2026-11-04 — ghi rõ rủi ro mạo danh do OAuth/OTP mock; cấm deploy ra môi trường truy cập từ ngoài khi còn mock · 2026-12-26 — thay mock Google/Facebook, tắt OTP mock mặc định ([ADR-0022](0022-verify-google-facebook-token.md)) |
 
 ## Bối cảnh (Context)
 - REST API phục vụ web + mobile, cần xác thực stateless. Đăng nhập Google/Facebook/Phone OTP đều là **mock** trong MVP.
@@ -62,3 +62,7 @@ Refresh (`POST /api/v1/auth/refresh`) đọc lại `role` và `deleted_at` từ 
 **Phương án loại cho MVP hiện tại:** Cờ `AUTH_MOCK_ENABLED` mặc định tắt + mã lỗi mới ngay bây giờ — đổi API contract khi chưa cần (chưa có môi trường deploy ngoài). Phương án này vẫn là lối ra 2 ở trên khi có môi trường deploy ngoài.
 
 **Hệ quả:** Bảo mật xác thực của build hiện tại chỉ dựa vào việc không deploy ra ngoài — đây là ràng buộc vận hành, không phải kiểm soát kỹ thuật. Hoàn thành một trong hai lối ra ở trên là **điều kiện bắt buộc** trước deploy ngoài.
+
+## Sửa đổi 2026-12-26 — Thay mock bằng xác minh thật
+
+**Quyết định bổ sung:** [ADR-0022](0022-verify-google-facebook-token.md) thực hiện cả hai lối ra ở "Sửa đổi 2026-11-04": Google / Facebook được xác minh thật, OTP mock có cờ và mặc định tắt. Câu "giữ mock, không thêm cờ tắt" không còn hiệu lực. Điều cấm deploy ra ngoài vẫn áp cho môi trường bật OTP mock. Cách phát JWT không đổi.

@@ -1,5 +1,19 @@
 # CHANGELOG — USER-003 Tra cứu cho người dùng
 
+## [v2.5] — 2026-12-26
+
+**Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với code USER-001 v7.0 | Không |
+| 2 | Header 3 tài liệu thiết kế USER-003 | Ghi nhận | v2.4 → v2.5 | Đồng bộ phiên bản | Không |
+
+### Ảnh hưởng
+- API contract USER-003: không đổi.
+
 ## [v2.4] — 2026-12-26
 
 **Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Sửa ví dụ `avatarUrl` theo dạng URL ảnh của ArenaFlow; cập nhật tài liệu nội bộ BE.

@@ -1,5 +1,24 @@
 # CHANGELOG — USER-001 User & Team Management
 
+## [v7.0] — 2026-12-26
+
+**Type:** MAJOR (đổi request 2.1, thêm mã lỗi, đổi hành vi 2.2 và 2.3) · **Tóm tắt:** Đăng nhập Google/Facebook được xác minh thật; đăng nhập bằng số điện thoại (mock) mặc định tắt.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | 2.1 — request | Bỏ field | `email` bắt buộc → không nhận; còn gửi thì bị bỏ qua | Email do client gửi không chứng minh được danh tính (ADR-0022) | Bỏ field |
+| 2 | 2.1 — request | Thêm field bắt buộc | — → `tokenType` (`ID_TOKEN` \| `ACCESS_TOKEN`) | Facebook trả loại token khác nhau tuỳ cách đăng nhập | Gửi theo bảng ở 2.1 |
+| 3 | 2.1 — `oauthToken` | Đổi ràng buộc | Chuỗi bất kỳ → token thật từ SDK, ≤ 8192 ký tự | Như #1 | Tích hợp SDK Google/Facebook |
+| 4 | 2.1 — lỗi | Thêm | — → `401 AUTH_005`, `503 AUTH_006`, `429 AUTH_007` | Xác minh thật và giới hạn số lần gọi | Xử lý theo bảng lỗi 2.1 |
+| 5 | 2.2, 2.3 | Đổi hành vi | Luôn chạy → mặc định `503 AUTH_008` | OTP chưa có SMS thật, ai cũng đăng nhập được | Ẩn đăng nhập bằng số điện thoại ở bản phát hành |
+| 6 | 2.5, 2.6 — `providers[].providerUserId` | Đổi giá trị | Email → ID người dùng ở Google/Facebook | Nhận diện theo ID | Không hiển thị giá trị này |
+
+### Ảnh hưởng
+- API contract: request 2.1 không tương thích ngược; response `AuthResponse` giữ nguyên.
+- Tài khoản tạo bằng đăng nhập mock (theo email) không vào lại được.
+
 ## [v6.1] — 2026-12-26
 
 **Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Sửa ví dụ `avatarUrl` theo dạng URL ảnh của ArenaFlow; cập nhật tài liệu nội bộ BE.

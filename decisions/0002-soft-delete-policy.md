@@ -6,7 +6,7 @@
 | **Ngày** | 2026-11-02 |
 | **Người quyết định** | Product Owner (chốt chính sách) · solution-architect (đề xuất cách thực hiện) |
 | **Liên quan** | ADR-0001 · UC-U03, BR-T06, AC-U03, BC-U02 · Use_Cases "Quyết định bổ sung" #5 (không hard-delete) · `docs/agent/design/USER-001/`, `docs/agent/design/USER-002/`, `docs/agent/design/VENUE-001/` · §Quyết định #4 thay bởi [ADR-0005](0005-captain-must-hand-over-before-account-deletion.md) |
-| **Sửa đổi** | 2026-11-06 — §Quyết định #4 (captain duy nhất xoá tài khoản → đội tự `INACTIVE`) hết hiệu lực, thay bởi ADR-0005 · 2026-11-11 — ngoại lệ §Quyết định #2 cho Admin (mục "Sửa đổi 2026-11-11" cuối file) · 2026-11-12 — mở rộng ngoại lệ đó cho mọi API Admin (mục "Sửa đổi 2026-11-12" cuối file) |
+| **Sửa đổi** | 2026-11-06 — §Quyết định #4 (captain duy nhất xoá tài khoản → đội tự `INACTIVE`) hết hiệu lực, thay bởi ADR-0005 · 2026-11-11 — ngoại lệ §Quyết định #2 cho Admin (mục "Sửa đổi 2026-11-11" cuối file) · 2026-11-12 — mở rộng ngoại lệ đó cho mọi API Admin (mục "Sửa đổi 2026-11-12" cuối file) · 2026-12-26 — §Quyết định #1: khoá nhận diện Google / Facebook là ID nhà cung cấp, không phải email (ADR-0022) |
 
 ## Bối cảnh (Context)
 - UC-U03/AC-U03: tài khoản soft-delete; lịch sử hiển thị "Người dùng đã xóa"; điểm/đánh giá của đội khác giữ nguyên; tài khoản "có thể khôi phục sau này"; captain duy nhất xoá → đội INACTIVE.
@@ -82,3 +82,7 @@ Chúng tôi soft-delete bằng `"user".deleted_at` và **không** xoá/ẩn danh
 - **Quan hệ với mục 2026-11-11:** mục đó vẫn đúng với 2 field đã nêu; phạm vi nay rộng hơn (mọi API Admin), và câu "ảnh đại diện của user đã xoá vẫn `null`" cùng danh sách "không thuộc ngoại lệ" (`createdByName`, `handledByName`, `disbandedByName` trong danh sách đội Admin) **chỉ còn áp dụng cho endpoint ngoài `/api/v1/admin/**`**.
 - **Hệ quả:** Admin đọc được tên và ảnh của mọi user đã xoá tài khoản xuất hiện trong màn quản trị — tăng phần rủi ro quyền riêng tư đã nêu ở §Hệ quả. Khi có ADR purge/ẩn danh, phải xét lại ngoại lệ này (ảnh thật phụ thuộc đường dẫn còn tồn tại ở dịch vụ lưu ảnh).
 - Các quyết định còn lại giữ nguyên.
+
+## Sửa đổi 2026-12-26 — Khoá nhận diện khi đăng nhập lại
+
+**Quyết định bổ sung:** theo [ADR-0022](0022-verify-google-facebook-token.md), §Quyết định #1 đọc là "không đăng ký lại được bằng cùng **tài khoản Google / Facebook** hoặc số điện thoại". Hành vi `403 AUTH_003` không đổi.

@@ -96,6 +96,12 @@
 - User nhận notification chào mừng
 - User được chuyển đến màn hình sửa hồ sơ cá nhân (UC-U02); hồ sơ lưu theo AC-U02 (2026-11-06)
 
+**Và (2026-12-26):**
+- Kết quả xác thực Google/Facebook giả, hết hạn hoặc cấp cho ứng dụng khác → từ chối, không tạo tài khoản
+- Đăng nhập lại bằng cùng tài khoản Google/Facebook sau khi đổi email → vào đúng tài khoản cũ
+- Biết email hoặc số điện thoại của người khác không đủ để vào tài khoản của họ
+- Đăng nhập bằng số điện thoại đang tắt → báo tạm tắt, không gửi mã, không tạo tài khoản
+
 ---
 
 ### AC-U02: User cập nhật hồ sơ cá nhân

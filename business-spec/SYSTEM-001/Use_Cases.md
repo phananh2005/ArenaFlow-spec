@@ -15,9 +15,9 @@
 - User có tài khoản Google/Facebook/số điện thoại hợp lệ
 
 **Main Flow:**
-1. User chọn phương thức đăng ký (Google, Facebook, hoặc Phone OTP)
-2. Hệ thống redirect đến OAuth provider hoặc gửi OTP
-3. User xác thực thành công
+1. User chọn phương thức đăng ký (Google, Facebook, hoặc Phone OTP — Phone OTP tạm tắt cho tới khi có dịch vụ gửi SMS thật, 2026-12-26)
+2. Ứng dụng mở màn hình đăng nhập của Google/Facebook, hoặc hệ thống gửi OTP
+3. User xác thực thành công; hệ thống xác minh lại kết quả với Google/Facebook trước khi chấp nhận (2026-12-26)
 4. Hệ thống tạo tài khoản mới với hồ sơ 1:1
 5. Ứng dụng đưa User đến màn hình sửa hồ sơ cá nhân để hoàn thiện hồ sơ — dùng chính luồng UC-U02 (2026-11-06, xem "Quyết định bổ sung đã chốt" #8)
 
@@ -31,6 +31,16 @@
 **2a. OAuth provider từ chối/timeout:**
 - 2a1. Hệ thống hiển thị lỗi "Đăng ký thất bại, vui lòng thử lại"
 - 2a2. Use case kết thúc
+
+**2b. Phương thức đăng nhập đang tắt hoặc Google/Facebook không phản hồi (2026-12-26):**
+- 2b1. Hệ thống báo chưa đăng nhập được bằng cách này, User thử lại sau hoặc chọn cách khác
+- 2b2. Use case kết thúc
+
+**2c. Kết quả xác thực không hợp lệ, đã hết hạn hoặc cấp cho ứng dụng khác (2026-12-26):**
+- 2c1. Hệ thống từ chối, không tạo tài khoản; User đăng nhập lại với Google/Facebook
+
+**2d. Quá nhiều lần thử từ cùng một địa chỉ mạng — hơn 60 lần/phút (2026-12-26):**
+- 2d1. Hệ thống từ chối và cho biết thời gian chờ
 
 **3a. Tài khoản OAuth đã tồn tại:**
 - 3a1. Hệ thống đăng nhập User vào tài khoản hiện có

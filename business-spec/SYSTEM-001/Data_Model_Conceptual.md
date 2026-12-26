@@ -42,10 +42,9 @@
 
 **Attributes:**
 - ID
-- Email (nếu OAuth Google/Facebook)
 - Phone (nếu OAuth Phone OTP)
 - OAuth provider (Google, Facebook, Phone)
-- OAuth ID (từ provider)
+- OAuth ID (ID người dùng do Google/Facebook xác nhận; với Phone là số điện thoại). Không lưu email (2026-12-26)
 - Trạng thái (active, soft-deleted)
 - Ngày tạo
 - Ngày xóa (nếu soft-deleted)
@@ -685,7 +684,7 @@ erDiagram
 
 | Entity | Constraint | Enforcement |
 |---|---|---|
-| User | Email hoặc Phone phải có (tùy OAuth provider) | Application logic |
+| User | Có OAuth ID đã xác minh; Phone chỉ có khi đăng ký bằng số điện thoại | Application logic |
 | Team | Tên cho phép trùng | Không có unique |
 | Team_Member | Một User không thể là CAPTAIN của 2 đội cùng lúc **[cần xác nhận]** | Application logic hoặc DB constraint |
 | Match | Tối đa 1 Match_Request ACCEPTED mỗi Match | Unique constraint hoặc check |

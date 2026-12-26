@@ -8,13 +8,13 @@
 | Repo | ArenaFlow-be |
 | Quy ước áp dụng | `api-convention.md` (envelope, phân trang, định dạng lỗi, kiểu dữ liệu) |
 | Spec nghiệp vụ | `docs/agent/business-spec/SYSTEM-001/` (v1.9) — UC-U01..U03, UC-T01..T05, BR-U01..U06, BR-T01..T06, BR-ME18 (xoá tài khoản rút đơn mercenary — v4.1) |
-| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-02 · v1.0 (baseline) · hiện tại **v6.1** (developer · 2026-12-26) — lịch sử thay đổi: `CHANGELOG.md` |
+| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-02 · v1.0 (baseline) · hiện tại **v7.0** (solution-architect · 2026-12-26) — lịch sử thay đổi: `CHANGELOG.md` |
 
 ## 1. Tổng quan
 
-Đăng ký/đăng nhập (Google, Facebook, số điện thoại — hiện là **mock**), hồ sơ cá nhân, xoá tài khoản; tạo và quản lý đội, mời thành viên, chấp nhận/từ chối lời mời, rời đội, chuyển quyền đội trưởng; Admin tạm ngưng/kích hoạt lại đội.
+Đăng ký/đăng nhập (Google, Facebook; số điện thoại hiện là **mock**, tắt ở môi trường deploy), hồ sơ cá nhân, xoá tài khoản; tạo và quản lý đội, mời thành viên, chấp nhận/từ chối lời mời, rời đội, chuyển quyền đội trưởng; Admin tạm ngưng/kích hoạt lại đội.
 
-**Mock xác thực:** BE không xác minh với Google/Facebook và không gửi SMS — ai biết email/số điện thoại đều đăng nhập được. Chỉ dùng ở môi trường nội bộ (ADR-0001 §"Sửa đổi 2026-11-04").
+**Xác thực (ADR-0022):** Google và Facebook được BE xác minh thật. Đăng nhập bằng số điện thoại vẫn là mock (không gửi SMS, mã nào cũng đúng) nên mặc định **tắt**: 2.2 và 2.3 trả `503 AUTH_008`, chỉ bật ở môi trường dev nội bộ.
 
 **Ngoài phạm vi:** thông báo (lời mời, chuyển quyền…) · khôi phục tài khoản đã xoá · liên kết nhiều cách đăng nhập vào một tài khoản. Giải tán đội và lịch sử thành viên cho Admin: USER-002 `API_Spec.md`. Danh mục khu vực, tìm người để mời, lời mời của tôi, đội của tôi: USER-003 `API_Spec.md`.
 
@@ -99,21 +99,30 @@ Bảng **Lỗi** ở từng endpoint chỉ liệt kê mã riêng của endpoint 
 
 ### 2.1. Đăng nhập/đăng ký Google, Facebook — `POST /api/v1/auth/oauth`
 
-**Dùng khi:** người dùng chọn "Đăng nhập bằng Google/Facebook". Chưa có tài khoản → tạo mới (201, `isNewUser = true`); đã có → đăng nhập (200, `isNewUser = false`) — UC-U01.
-**Ai gọi được:** không cần đăng nhập.
+**Dùng khi:** người dùng bấm "Tiếp tục với Google/Facebook". FE đăng nhập bằng SDK của Google/Facebook, lấy token rồi gửi cho API này. Đăng ký và đăng nhập dùng chung một API: chưa có tài khoản → tạo mới (201, `isNewUser = true`, FE mở màn hoàn thiện hồ sơ); đã có → đăng nhập (200, `isNewUser = false`) — UC-U01.
+**Ai gọi được:** không cần đăng nhập. Tối đa 60 lần / phút mỗi địa chỉ IP.
 
 **Request body**
 
 | Field | Kiểu | Bắt buộc | Ràng buộc | Ví dụ |
 |---|---|---|---|---|
 | `provider` | string (enum) | Có | `GOOGLE` \| `FACEBOOK` | `"GOOGLE"` |
-| `oauthToken` | string | Có | Không rỗng. Mock: BE không xác minh | `"any-non-blank-token"` |
-| `email` | string | Có | Email hợp lệ, ≤ 255, không có khoảng trắng đầu/cuối (BR-U02) | `"An.Nguyen@example.com"` |
+| `tokenType` | string (enum) | Có | `ID_TOKEN` \| `ACCESS_TOKEN`; chọn theo bảng dưới | `"ID_TOKEN"` |
+| `oauthToken` | string | Có | Không rỗng, ≤ 8192 ký tự. Token nguyên văn SDK trả về | `"eyJhbGciOiJSUzI1NiJ9…"` |
 
-Mock: `email` thay cho email lẽ ra lấy từ token của provider. Email không phân biệt hoa/thường (`An@Gmail.com` và `an@gmail.com` là một tài khoản). Cùng email ở Google và Facebook là **hai tài khoản khác nhau**.
+| Cách đăng nhập | `provider` | `tokenType` | Token cần gửi |
+|---|---|---|---|
+| Google (web, Android, iOS) | `GOOGLE` | `ID_TOKEN` | ID token (web: field `credential`), **không** phải access token |
+| Facebook đăng nhập thường | `FACEBOOK` | `ACCESS_TOKEN` | User access token |
+| Facebook Limited Login (iOS) | `FACEBOOK` | `ID_TOKEN` | Authentication token |
+
+- `GOOGLE` + `ACCESS_TOKEN` → `400 VALIDATION_ERROR`, `field = "tokenType"`.
+- Không gửi `email`; còn gửi thì bị bỏ qua. Tài khoản nhận diện theo ID người dùng của Google/Facebook, nên đổi email ở Google/Facebook vẫn vào đúng tài khoản cũ.
+- Cùng một người dùng Google và Facebook có **hai tài khoản khác nhau**, kể cả khi trùng email.
+- Token Google/Facebook chỉ dùng cho API này. Các API khác dùng `accessToken` trong response.
 
 ```json
-{ "provider": "GOOGLE", "oauthToken": "any-non-blank-token", "email": "An.Nguyen@example.com" }
+{ "provider": "GOOGLE", "tokenType": "ID_TOKEN", "oauthToken": "eyJhbGciOiJSUzI1NiJ9…" }
 ```
 
 **Response 201 (tạo mới) / 200 (đã có)** — `AuthResponse` (§4.2)
@@ -136,7 +145,10 @@ Mock: `email` thay cho email lẽ ra lấy từ token của provider. Email khô
 
 | HTTP | Mã | Khi nào | FE nên làm gì |
 |---|---|---|---|
-| 403 | `AUTH_003` | Tài khoản của email này đã bị xoá | Báo "Tài khoản đã bị xoá"; không cho đăng nhập (chưa có khôi phục) |
+| 401 | `AUTH_005` | Token Google/Facebook sai, hết hạn, hoặc cấp cho ứng dụng khác | Mở lại đăng nhập Google/Facebook để lấy token mới. **Không** gọi 2.4, không gửi lại token cũ |
+| 403 | `AUTH_003` | Tài khoản gắn với Google/Facebook này đã bị xoá | Báo "Tài khoản đã bị xoá"; không cho đăng nhập (chưa có khôi phục) |
+| 429 | `AUTH_007` | Quá 60 lần / phút từ cùng địa chỉ IP; header `Retry-After` là số giây cần chờ | Khoá nút, cho thử lại sau `Retry-After` giây |
+| 503 | `AUTH_006` | Chưa cấu hình cách đăng nhập này, hoặc Google/Facebook không phản hồi | Báo "Chưa đăng nhập được bằng Google/Facebook"; cho thử lại hoặc chọn cách khác |
 
 ---
 
@@ -145,7 +157,7 @@ Mock: `email` thay cho email lẽ ra lấy từ token của provider. Email khô
 **Dùng khi:** người dùng nhập số điện thoại và bấm "Gửi mã".
 **Ai gọi được:** không cần đăng nhập.
 
-Mock: không gửi SMS, BE không lưu mã. `expiresIn` chỉ để FE hiển thị đếm ngược.
+Mock, mặc định tắt (§1): không gửi SMS, BE không lưu mã. `expiresIn` chỉ để FE hiển thị đếm ngược.
 
 **Request body**
 
@@ -163,7 +175,11 @@ Mock: không gửi SMS, BE không lưu mã. `expiresIn` chỉ để FE hiển th
 { "data": { "phone": "0987654321", "expiresIn": 300 } }
 ```
 
-**Lỗi:** chỉ lỗi chung (§1.2).
+**Lỗi**
+
+| HTTP | Mã | Khi nào | FE nên làm gì |
+|---|---|---|---|
+| 503 | `AUTH_008` | Đăng nhập bằng số điện thoại đang tắt | Ẩn cách đăng nhập này, hướng dẫn dùng Google/Facebook |
 
 ---
 
@@ -172,7 +188,7 @@ Mock: không gửi SMS, BE không lưu mã. `expiresIn` chỉ để FE hiển th
 **Dùng khi:** người dùng nhập mã OTP. Đăng ký-hoặc-đăng nhập như 2.1, cách đăng nhập `PHONE`; tài khoản mới có `phoneNumber` = số đã nhập.
 **Ai gọi được:** không cần đăng nhập.
 
-Mock: mọi mã 6 chữ số đều đúng; BE không kiểm đã gọi 2.2 trước hay chưa.
+Mock, mặc định tắt (§1): mọi mã 6 chữ số đều đúng; BE không kiểm đã gọi 2.2 trước hay chưa.
 
 **Request body**
 
@@ -192,6 +208,7 @@ Mock: mọi mã 6 chữ số đều đúng; BE không kiểm đã gọi 2.2 trư
 | HTTP | Mã | Khi nào | FE nên làm gì |
 |---|---|---|---|
 | 403 | `AUTH_003` | Tài khoản của số này đã bị xoá | Như 2.1 |
+| 503 | `AUTH_008` | Đăng nhập bằng số điện thoại đang tắt | Như 2.2 |
 
 ---
 
@@ -249,7 +266,7 @@ Refresh token **không** bị thu hồi sau khi dùng: dùng lại được tớ
   "data": {
     "userId": "0193a1b2-c3d4-7e5f-8a6b-1c2d3e4f5a01",
     "role": "USER",
-    "providers": [ { "provider": "GOOGLE", "providerUserId": "an.nguyen@example.com" } ],
+    "providers": [ { "provider": "GOOGLE", "providerUserId": "110169484474386276334" } ],
     "phoneNumber": null,
     "displayName": "Nguyễn Văn A",
     "avatarUrl": "https://images.example.com/avatars/users/0193a1b2-c3d4-7e5f-8a6b-1c2d3e4f5a01/1798165200-q8Zr0vKd3XyWm5TnBf7LhA-Jc4Np2Qs9Rt6Uv1Wx3Yz5a.webp",
@@ -991,7 +1008,7 @@ Kiểu `datetime` = chuỗi ISO-8601 giờ Việt Nam, không kèm múi giờ (�
 |---|---|---|---|
 | `userId` | UUID | Không | |
 | `role` | enum | Không | `USER` \| `ADMIN` |
-| `providers` | object[] | Không | Cách đăng nhập đã liên kết: `{ "provider": "GOOGLE"\|"FACEBOOK"\|"PHONE", "providerUserId": string }` — `providerUserId` là email (chữ thường) hoặc số điện thoại |
+| `providers` | object[] | Không | Cách đăng nhập đã liên kết: `{ "provider": "GOOGLE"\|"FACEBOOK"\|"PHONE", "providerUserId": string }` — `providerUserId` là ID người dùng ở Google/Facebook hoặc số điện thoại; ID Google/Facebook không có nghĩa với người dùng, FE không hiển thị |
 | `phoneNumber` | string | Có | Có khi đăng ký bằng số điện thoại |
 | `displayName` | string | Không | Tên hiển thị (mặc định `"User "` + 6 ký tự cuối `userId`) |
 | `avatarUrl`, `bio` | string | Có | |
@@ -1071,6 +1088,10 @@ Kiểu `datetime` = chuỗi ISO-8601 giờ Việt Nam, không kèm múi giờ (�
 | `AUTH_002` | 401 | Refresh token không hợp lệ hoặc đã hết hạn | 2.4 |
 | `AUTH_003` | 403 | Tài khoản đã bị xoá | 2.1, 2.3, 2.4 |
 | `AUTH_004` | 403 | Cần quyền quản trị | 2.19–2.21 (mọi `/admin/*`) |
+| `AUTH_005` | 401 | Phiên đăng nhập Google/Facebook không hợp lệ hoặc đã hết hạn | 2.1 |
+| `AUTH_006` | 503 | Chưa đăng nhập được bằng cách này, vui lòng thử lại sau | 2.1 |
+| `AUTH_007` | 429 | Bạn thử đăng nhập quá nhiều lần, vui lòng thử lại sau | 2.1 |
+| `AUTH_008` | 503 | Đăng nhập bằng số điện thoại đang tạm tắt | 2.2, 2.3 |
 | `USER_001` | 404 | Không tìm thấy người dùng | 2.5, 2.6, 2.8, 2.12 |
 | `USER_002` | 400 | Khu vực không hợp lệ | 2.6 |
 | `USER_003` | 422 | Bạn phải chuyển quyền đội trưởng hoặc giải tán đội trước khi xóa tài khoản | 2.7 |
