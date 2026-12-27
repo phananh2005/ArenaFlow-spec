@@ -1,5 +1,19 @@
 # CHANGELOG — USER-001 User & Team Management
 
+## [v7.1] — 2026-12-27
+
+**Type:** MINOR (không đổi endpoint, field, mã lỗi, message) · **Tóm tắt:** Nút đăng nhập bằng số điện thoại hiện ở trạng thái khoá kèm ghi chú, thay vì ẩn.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | 2.2, 2.3 — cột "FE nên làm gì" của `AUTH_008` | Sửa hướng dẫn | Ẩn cách đăng nhập này → khoá nút, ghi "Đang phát triển" | Thống nhất cách hiện tính năng chưa sẵn sàng (`SYSTEM-004`) | Hiện nút khoá theo SYSTEM-004 `API_Spec.md` §2; áp dụng cả cho nút Facebook |
+| 2 | Header 3 tài liệu thiết kế USER-001 | Ghi nhận | v7.0 → v7.1 | Đồng bộ phiên bản | Không |
+
+### Ảnh hưởng
+- API contract USER-001: không đổi.
+
 ## [v7.0] — 2026-12-26
 
 **Type:** MAJOR (đổi request 2.1, thêm mã lỗi, đổi hành vi 2.2 và 2.3) · **Tóm tắt:** Đăng nhập Google/Facebook được xác minh thật; đăng nhập bằng số điện thoại (mock) mặc định tắt.
