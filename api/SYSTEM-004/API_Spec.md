@@ -8,7 +8,7 @@
 | Repo | ArenaFlow-be |
 | Quy ước áp dụng | `api-convention.md` (envelope lỗi §4.4, mã lỗi §6); [ADR-0022](../../decisions/0022-verify-google-facebook-token.md) |
 | Spec nghiệp vụ | `docs/agent/business-spec/SYSTEM-001/` — BR-U01, BR-R04, BR-V11, Overview §5; `docs/agent/business-spec/USER-003/` — BC-U05 |
-| Tác giả / Ngày / Phiên bản | developer · 2026-12-27 · **v1.0** (baseline) |
+| Tác giả / Ngày / Phiên bản | developer · 2026-12-28 · **v1.1** — lịch sử: `CHANGELOG.md` |
 
 ## 1. Tổng quan
 
@@ -114,7 +114,6 @@ Các tính năng này chưa có API.
 
 | # | Tính năng | Giới hạn hiện tại | FE nên làm gì |
 |---|---|---|---|
-| 4.1 | Đăng nhập bằng Google | BE đã hỗ trợ, nhưng server dev dùng chung **chưa cập nhật** bản này | Viết theo USER-001 `API_Spec.md` §2.1 và hiện nút bình thường. Chờ mục mới trong `CHANGELOG.md` rồi mới thử trên server dev |
 | 4.2 | Chọn tỉnh/thành, phường/xã | Mới có dữ liệu mẫu: **5 tỉnh/thành** (Cần Thơ, Đà Nẵng, Hà Nội, Hải Phòng, TP. Hồ Chí Minh) và **50 phường/xã** | Dưới ô chọn, hiện "Danh sách khu vực đang được bổ sung". Không tự chép danh sách vào app; luôn lấy từ USER-003 `API_Spec.md` §2.1, §2.2 |
 | 4.3 | Thêm địa điểm sân | Bắt buộc chọn phường/xã, nên sân ở khu vực chưa có dữ liệu **chưa thêm được** | Hiện "Khu vực của bạn chưa được hỗ trợ, vui lòng quay lại sau". Không hướng dẫn chọn tạm phường khác, vì sân sẽ bị ghi sai khu vực |
 | 4.4 | Tìm người để mời bằng số điện thoại | Người đăng ký bằng Google không có số điện thoại, nên tìm theo số **không ra** những người này | Gợi ý trong ô tìm: "Nhập tên người chơi". Tìm theo số không có kết quả → hiện "Không tìm thấy. Hãy thử tìm theo tên" |
