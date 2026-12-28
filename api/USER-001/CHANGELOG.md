@@ -1,5 +1,22 @@
 # CHANGELOG — USER-001 User & Team Management
 
+## [v8.0] — 2026-12-28
+
+**Type:** MAJOR (Admin không còn gọi được API của người dùng thường; người dùng thường không đổi) · **Tóm tắt:** Tách biệt Admin và người dùng thường.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | §1.2 — lỗi chung | Thêm mã lỗi | Admin gọi được mọi API như người dùng → `403 AUTH_013`, trừ các API ở `USER-005` `API_Spec.md` §3 | Admin chỉ dùng trang quản trị (`USER-005`) | Tách hai khu vực màn hình theo `role`; xem `USER-005` |
+| 2 | 2.7 — xoá tài khoản | Đổi quyền | Admin xoá được → `403 AUTH_013` | Như trên | Không có nút "Xoá tài khoản" ở trang quản trị |
+| 3 | 2.12 — `USER_001` | Thêm trường hợp | Mời được Admin bằng id → `404 USER_001` | Admin không vào đội, không trả lời được lời mời (`USER-005`) | Không đổi cách xử lý |
+| 4 | §4.2 — `providers` | Thêm trường hợp | Luôn có phần tử → `[]` với Admin đăng nhập bằng mật khẩu | Admin này không gắn Google/Facebook | Không lấy `providers[0]` khi mảng rỗng |
+| 5 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với `USER-005` | Không |
+
+### Ảnh hưởng
+- Đăng nhập bằng mật khẩu cho Admin là API mới: `USER-005` `API_Spec.md`.
+
 ## [v7.1] — 2026-12-27
 
 **Type:** MINOR (không đổi endpoint, field, mã lỗi, message) · **Tóm tắt:** Nút đăng nhập bằng số điện thoại hiện ở trạng thái khoá kèm ghi chú, thay vì ẩn.

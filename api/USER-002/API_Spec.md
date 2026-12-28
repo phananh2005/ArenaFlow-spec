@@ -9,7 +9,7 @@
 | Quy ước áp dụng | `api-convention.md` (envelope, phân trang, định dạng lỗi, kiểu dữ liệu) |
 | Spec nghiệp vụ | `docs/agent/business-spec/USER-002/` (UC-T06, UC-U03 sửa, UC-T05 sửa; BR-T06..BR-T14, BC-T02, BC-T06) · `docs/agent/business-spec/SYSTEM-001/` (v1.7) — BC-U02 |
 | Phụ thuộc | [`USER-001/API_Spec.md`](../USER-001/API_Spec.md) — hợp đồng gốc của đội, lời mời, hồ sơ; file này chỉ mô tả phần USER-002 thêm/đổi |
-| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-04 · v1.0 (baseline) · hiện tại **v4.1** (developer · 2026-12-26) — lịch sử thay đổi: `CHANGELOG.md` |
+| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-04 · v1.0 (baseline) · hiện tại **v5.0** (solution-architect · 2026-12-28) — lịch sử thay đổi: `CHANGELOG.md` |
 
 ## 1. Tổng quan
 
@@ -43,7 +43,7 @@ Lỗi chung của mọi endpoint (`400 VALIDATION_ERROR`, `401 AUTH_001`, lỗi 
 ### 2.1. Giải tán đội — `POST /api/v1/teams/{teamId}/disband`
 
 **Dùng khi:** Đội trưởng chọn "Giải tán đội" ở màn hình chi tiết đội, xác nhận cảnh báo (giải tán là vĩnh viễn, mọi thành viên rời đội, lời mời đang chờ bị huỷ) và nhập lý do (tuỳ chọn).
-**Ai gọi được:** Đội trưởng đang hoạt động của đội; đội đang `ACTIVE` hoặc `INACTIVE` (bị admin khoá). Thành viên thường và người được mời không gọi được. Admin **không** giải tán được với tư cách admin; user có vai trò `ADMIN` vẫn giải tán được đội mà chính mình đang là đội trưởng.
+**Ai gọi được:** Đội trưởng đang hoạt động của đội; đội đang `ACTIVE` hoặc `INACTIVE` (bị admin khoá). Thành viên thường và người được mời không gọi được. Admin → `403 AUTH_013` (USER-005).
 
 **Path params**
 
@@ -307,7 +307,7 @@ Hợp đồng không đổi; hành vi với đội `DISBANDED`:
 
 ## 3. Hành động theo trạng thái đội
 
-"Đội trưởng" = đội trưởng đang hoạt động; "Thành viên" = thành viên `ACTIVE` không phải đội trưởng; "Người được mời" = người có lời mời `PENDING` vào đội. Mọi user đã đăng nhập xem được chi tiết đội, danh sách đội, lịch sử đội trưởng và thành viên hiện tại ở **mọi** trạng thái.
+"Đội trưởng" = đội trưởng đang hoạt động; "Thành viên" = thành viên `ACTIVE` không phải đội trưởng; "Người được mời" = người có lời mời `PENDING` vào đội. Mọi người dùng thường đã đăng nhập xem được chi tiết đội, danh sách đội, lịch sử đội trưởng và thành viên hiện tại ở **mọi** trạng thái. Admin xem chi tiết đội bằng USER-005 `API_Spec.md` §2.3.
 
 | Trạng thái | Đội trưởng | Thành viên | Người được mời | Admin |
 |---|---|---|---|---|

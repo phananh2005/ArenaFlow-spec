@@ -104,6 +104,8 @@
 - 4a1. Hệ thống hiển thị "Bạn phải chuyển quyền đội trưởng hoặc giải tán đội trước khi xóa tài khoản"
 - 4a2. Use case kết thúc
 
+**4c. Người thực hiện là Admin** (**bổ sung bởi `USER-005`**): hệ thống từ chối, tài khoản không đổi (BR-U31).
+
 ~~**4b. Người duy nhất → đội tự INACTIVE**~~ — bỏ (`USER-002` BC-T02 sửa).
 
 ---

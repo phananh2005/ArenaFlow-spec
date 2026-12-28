@@ -38,7 +38,7 @@ Không thêm thao tác ghi mới, không thêm thông tin lưu trữ mới (xem 
 | User | Xem danh mục khu vực; xem lời mời đang chờ gửi tới mình; xem đội mình đang tham gia |
 | Đội trưởng (Team Captain) | Tìm người dùng để mời vào **đội mình làm đội trưởng, đang hoạt động** (BR-U15); lọc các đội mình làm đội trưởng |
 | Người dùng được tìm thấy | Xuất hiện trong kết quả tìm, chỉ tên và ảnh (không lộ số điện thoại); tài khoản Admin không xuất hiện (BR-U15) |
-| Admin | Không có vai trò riêng; dùng như User khi tra cứu cho chính mình. Không có chức năng quản trị danh mục khu vực |
+| Admin | Chỉ xem danh mục khu vực khi thêm / sửa địa điểm (**sửa bởi `USER-005`** BR-U31). Không có chức năng quản trị danh mục khu vực |
 
 ## 4. In Scope
 

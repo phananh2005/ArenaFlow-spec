@@ -1,5 +1,18 @@
 # CHANGELOG — NOTIFICATION-001 Thông báo in-app
 
+## [v2.2] — 2026-12-28
+
+**Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message, frame realtime) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | Tài liệu nội bộ BE | Sửa | Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE | Đồng bộ với `USER-005` | Không; người dùng thường và Admin vẫn gọi được như trước |
+
+### Ảnh hưởng
+- API contract NOTIFICATION-001: không đổi.
+
 ## [v2.1] — 2026-12-15
 
 **Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message, frame realtime) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE theo code khi tích hợp, không ảnh hưởng FE.

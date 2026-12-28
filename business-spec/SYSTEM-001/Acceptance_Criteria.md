@@ -714,8 +714,8 @@
 **When:** Người dùng xem / tìm danh sách địa điểm (có hoặc không theo vị trí); Admin mở danh sách địa điểm của Admin
 
 **Then:**
-- Danh sách / tìm kiếm của người dùng chỉ có A, kể cả khi người xem là Admin (BR-V13)
-- Yêu cầu xem địa điểm ngừng hoạt động trong danh sách của người dùng → bị từ chối; lỗi hướng Admin sang danh sách quản trị
+- Danh sách / tìm kiếm của người dùng chỉ có A; Admin không dùng danh sách này, bị từ chối (BR-V13, BR-U31 — `USER-005`)
+- Yêu cầu xem địa điểm ngừng hoạt động trong danh sách của người dùng → bị từ chối
 - Danh sách của Admin mặc định có cả A và B, sắp theo tên; lọc "ngừng hoạt động" → chỉ B; lọc "đang hoạt động" → chỉ A; lọc từ khóa → địa điểm có từ khóa trong tên hoặc địa chỉ; không lọc theo vị trí (UC-V07)
 - Người không phải Admin mở danh sách của Admin → bị từ chối
 - Chi tiết B vẫn xem được (vd từ kèo cũ)

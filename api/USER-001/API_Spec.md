@@ -8,7 +8,7 @@
 | Repo | ArenaFlow-be |
 | Quy ước áp dụng | `api-convention.md` (envelope, phân trang, định dạng lỗi, kiểu dữ liệu) |
 | Spec nghiệp vụ | `docs/agent/business-spec/SYSTEM-001/` (v1.9) — UC-U01..U03, UC-T01..T05, BR-U01..U06, BR-T01..T06, BR-ME18 (xoá tài khoản rút đơn mercenary — v4.1) |
-| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-02 · v1.0 (baseline) · hiện tại **v7.1** (developer · 2026-12-27) — lịch sử thay đổi: `CHANGELOG.md` |
+| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-02 · v1.0 (baseline) · hiện tại **v8.0** (solution-architect · 2026-12-28) — lịch sử thay đổi: `CHANGELOG.md` |
 
 ## 1. Tổng quan
 
@@ -58,7 +58,8 @@ Envelope lỗi (`api-convention.md` §4.4, §11). `details` thường là `null`
 | 400 | `VALIDATION_ERROR` | Sai định dạng/độ dài/enum, thiếu field bắt buộc, JSON sai cú pháp, thiếu body, id trên path không phải UUID, query param sai (`field` = tên tham số, vd `page`). Field trong body sai kiểu / sai định dạng (vd `dateOfBirth` không phải `YYYY-MM-DD`) → `field` = đường dẫn field đó (vd `dateOfBirth`); JSON sai cú pháp / thiếu body → `field = "body"`. Field `integer` trong body gửi số có phần thập phân (kể cả `4.0`) hoặc chuỗi số (`"4"`) → `field` = đường dẫn field đó; `""` vào field `integer` đọc như `null` (SYSTEM-002 `API_Spec.md` §2) | Hiện lỗi tại ô theo `field`; không gửi lại nguyên request |
 | 401 | `AUTH_001` | Thiếu access token, token sai, hết hạn, hoặc dùng refresh token thay access token (endpoint không thuộc `/auth/*`) | Gọi `POST /auth/refresh` (2.4) rồi thử lại **một** lần; refresh lỗi → về màn đăng nhập |
 | 403 | `AUTH_004` | Gọi `/api/v1/admin/*` khi tài khoản không phải `ADMIN` | Ẩn chức năng Admin với `role = USER` |
-| 404 | `SYS_001` | URL không khớp endpoint nào (đã đăng nhập) | Lỗi lập trình FE — kiểm tra path |
+| 403 | `AUTH_013` | Admin gọi API của người dùng thường. Áp cho **mọi** mã chức năng; danh sách API Admin gọi được: USER-005 `API_Spec.md` §3 | `role = ADMIN` → chỉ mở trang quản trị, không mở màn người dùng |
+| 404 | `SYS_001` | URL không khớp endpoint nào (đã đăng nhập; Admin gọi ngoài `/api/v1/admin/` thì nhận `AUTH_013`, kể cả khi sai method) | Lỗi lập trình FE — kiểm tra path |
 | 405 | `SYS_002` | Sai HTTP method; response có header `Allow` | Lỗi lập trình FE — kiểm tra method |
 | 415 | `SYS_003` | `Content-Type` không phải `application/json` | Gửi `Content-Type: application/json` |
 | 4xx khác | `SYS_004` | Lỗi request khác do hệ thống phát hiện (giữ HTTP status gốc) | Hiện thông báo chung "Yêu cầu không hợp lệ" |
@@ -330,7 +331,7 @@ Tài khoản vừa tạo: `displayName` = `"User "` + 6 ký tự cuối của `u
 ### 2.7. Xoá tài khoản — `DELETE /api/v1/profile`
 
 **Dùng khi:** người dùng xác nhận xoá tài khoản (UC-U03, sửa bởi USER-002; ADR-0002, ADR-0005).
-**Ai gọi được:** người đã đăng nhập.
+**Ai gọi được:** người dùng thường đã đăng nhập; Admin → `403 AUTH_013` (USER-005).
 
 - Còn là đội trưởng của **bất kỳ** đội nào chưa giải tán (kể cả đội chỉ có mình, kể cả đội đang `INACTIVE`) → `422 USER_003`, không có gì thay đổi. Phải chuyển quyền (2.15) hoặc giải tán đội (USER-002 `API_Spec.md` §2.1) trước.
 - Thành công: rời mọi đội đang tham gia (`ACTIVE` → `LEFT`), mọi lời mời đang chờ thành `REJECTED`; trạng thái các đội không đổi. Mọi đơn ứng tuyển mercenary đang chờ / đã được duyệt của trận **chưa bắt đầu** (kèo đã ghép hoặc trận ngoài chưa huỷ) tự rút (`WITHDRAWN`), không trừ điểm uy tín; tin tuyển đã đủ người mở lại; đội trưởng nhận thông báo (BR-ME18 — MERCENARY-001 `API_Spec.md` §1.3) (v4.1). Người khác thấy tên `"Người dùng đã xóa"`; màn Admin thấy tên thật kèm cờ đã xoá (§1.1).
@@ -567,7 +568,7 @@ GET /api/v1/teams?status=ACTIVE&page=1&pageSize=20
 | 422 | `TEAM_016` | Đội đã giải tán | Tải lại chi tiết đội; ẩn nút mời |
 | 422 | `TEAM_015` | Đội đang `INACTIVE` | Tải lại chi tiết đội; ẩn nút mời |
 | 403 | `TEAM_002` | Người gọi không phải đội trưởng | Tải lại chi tiết đội; ẩn nút mời |
-| 404 | `USER_001` | Người được mời không tồn tại hoặc đã xoá tài khoản | Báo "Không tìm thấy người dùng" |
+| 404 | `USER_001` | Người được mời không tồn tại, đã xoá tài khoản, hoặc là Admin (USER-005) | Báo "Không tìm thấy người dùng" |
 | 409 | `TEAM_003` | Người này đã là thành viên hoặc đang có lời mời chờ từ đội (kể cả do bấm gửi 2 lần) | Báo "đã là thành viên hoặc đã được mời"; coi như đã mời |
 | 409 | `TEAM_014` | Đụng độ với thao tác khác cùng lúc (§1.2) | Như §1.2 |
 
@@ -1008,7 +1009,7 @@ Kiểu `datetime` = chuỗi ISO-8601 giờ Việt Nam, không kèm múi giờ (�
 |---|---|---|---|
 | `userId` | UUID | Không | |
 | `role` | enum | Không | `USER` \| `ADMIN` |
-| `providers` | object[] | Không | Cách đăng nhập đã liên kết: `{ "provider": "GOOGLE"\|"FACEBOOK"\|"PHONE", "providerUserId": string }` — `providerUserId` là ID người dùng ở Google/Facebook hoặc số điện thoại; ID Google/Facebook không có nghĩa với người dùng, FE không hiển thị |
+| `providers` | object[] | Không | `[]` với Admin đăng nhập bằng mật khẩu (USER-005). Cách đăng nhập đã liên kết: `{ "provider": "GOOGLE"\|"FACEBOOK"\|"PHONE", "providerUserId": string }` — `providerUserId` là ID người dùng ở Google/Facebook hoặc số điện thoại; ID Google/Facebook không có nghĩa với người dùng, FE không hiển thị |
 | `phoneNumber` | string | Có | Có khi đăng ký bằng số điện thoại |
 | `displayName` | string | Không | Tên hiển thị (mặc định `"User "` + 6 ký tự cuối `userId`) |
 | `avatarUrl`, `bio` | string | Có | |

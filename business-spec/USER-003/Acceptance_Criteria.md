@@ -264,7 +264,7 @@
 
 **Given:** B và C là hai người dùng khác nhau; Admin đăng nhập.
 **When:** B, C, Admin lần lượt mở "Lời mời của tôi" và "Đội của tôi".
-**Then:** Mỗi người chỉ thấy lời mời và đội của chính mình; không có cách xem thay người khác (BR-U16).
+**Then:** B và C chỉ thấy lời mời và đội của chính mình, không có cách xem thay người khác (BR-U16). Admin bị từ chối (**sửa bởi `USER-005`** BR-U31).
 
 ## 3. Non-Functional Acceptance Criteria
 

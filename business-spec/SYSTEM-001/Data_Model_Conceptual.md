@@ -684,7 +684,7 @@ erDiagram
 
 | Entity | Constraint | Enforcement |
 |---|---|---|
-| User | Có OAuth ID đã xác minh; Phone chỉ có khi đăng ký bằng số điện thoại | Application logic |
+| User | Có OAuth ID đã xác minh, trừ Admin đăng nhập bằng mật khẩu (`USER-005`); Phone chỉ có khi đăng ký bằng số điện thoại | Application logic |
 | Team | Tên cho phép trùng | Không có unique |
 | Team_Member | Một User không thể là CAPTAIN của 2 đội cùng lúc **[cần xác nhận]** | Application logic hoặc DB constraint |
 | Match | Tối đa 1 Match_Request ACCEPTED mỗi Match | Unique constraint hoặc check |

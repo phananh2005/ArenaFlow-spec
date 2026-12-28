@@ -77,7 +77,7 @@ Không có.
 |---|---|---|
 | User | Xem danh mục khu vực (đã đăng nhập — BR-U09); xem lời mời đang chờ của mình; xem đội mình đang tham gia | Xem lời mời / đội của người khác qua "Lời mời của tôi" / "Đội của tôi"; thấy số điện thoại người khác; thêm/sửa/xoá danh mục khu vực; tìm người dùng khi không làm đội trưởng của đội đang hoạt động |
 | Team Captain | Tìm người dùng để mời vào **đội mình làm đội trưởng, đang hoạt động** (BR-U15); lọc các đội mình làm đội trưởng | Tìm cho đội mình không làm đội trưởng hoặc đội bị khoá; tạo lời mời chỉ bằng thao tác tìm (phải qua UC-T02) |
-| Admin | Như User khi tra cứu cho chính mình | Thêm/sửa/xoá danh mục khu vực; xem "Lời mời của tôi" / "Đội của tôi" thay người khác. Tài khoản Admin không xuất hiện trong kết quả tìm người dùng (BR-U15) |
+| Admin | Xem danh mục khu vực (**sửa bởi `USER-005`** BR-U31) | Lời mời của tôi, đội của tôi, tìm người để mời; thêm/sửa/xoá danh mục khu vực; xem "Lời mời của tôi" / "Đội của tôi" thay người khác. Tài khoản Admin không xuất hiện trong kết quả tìm người dùng (BR-U15) |
 
 ## 6. Danh sách [cần xác nhận]
 

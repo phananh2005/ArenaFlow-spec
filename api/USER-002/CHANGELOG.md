@@ -1,5 +1,18 @@
 # CHANGELOG — USER-002 Giải tán đội & quy tắc xoá tài khoản đội trưởng
 
+## [v5.0] — 2026-12-28
+
+**Type:** MAJOR (Admin nhận mã lỗi khác hoặc bị từ chối; người dùng thường không đổi; quy tắc chung ở USER-001 v8.0) · **Tóm tắt:** Admin không dùng API đội của người dùng thường.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | 2.1, §3 | Đổi quyền | Admin giải tán được đội mình làm đội trưởng, xem được chi tiết đội → `403 AUTH_013` | Tách biệt Admin và người dùng thường (`USER-005`) | Trang quản trị xem chi tiết đội bằng USER-005 `API_Spec.md` §2.3 |
+
+### Ảnh hưởng
+- Người dùng thường: không đổi.
+
 ## [v4.1] — 2026-12-26
 
 **Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Sửa ví dụ `avatarUrl` theo dạng URL ảnh của ArenaFlow; cập nhật tài liệu nội bộ BE.

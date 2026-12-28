@@ -1,5 +1,18 @@
 # CHANGELOG — VENUE-001 Quản lý địa điểm sân
 
+## [v9.0] — 2026-12-28
+
+**Type:** MAJOR (Admin không còn gọi được 2.2; các API khác không đổi) · **Tóm tắt:** Danh sách địa điểm của người dùng không dành cho Admin.
+
+### Thay đổi
+
+| # | Vị trí | Loại | Cũ → Mới | Lý do | FE cần làm gì |
+|---|---|---|---|---|---|
+| 1 | 2.2 — ai gọi được | Đổi quyền | Mọi người đã đăng nhập → Admin nhận `403 AUTH_013` | Tách biệt Admin và người dùng thường (`USER-005`) | Trang quản trị dùng 2.14 |
+
+### Ảnh hưởng
+- Admin vẫn thêm, xem chi tiết, sửa địa điểm và ảnh như trước (2.1, 2.3–2.6, 2.12, 2.13).
+
 ## [v8.2] — 2026-12-26
 
 **Type:** MINOR (không đổi endpoint, field, mã thành công, mã lỗi, message) · **Tóm tắt:** Cập nhật tài liệu nội bộ BE, không ảnh hưởng FE.

@@ -9,7 +9,7 @@
 | Quy ước áp dụng | `api-convention.md` (envelope, phân trang, định dạng lỗi, kiểu dữ liệu); USER-001 `API_Spec.md` §1.1 "Quy ước chung" và §1.2 "Lỗi chung" |
 | Quyết định liên quan | [ADR-0021](../../decisions/0021-r2-presigned-direct-upload.md) — ảnh lưu trên Cloudflare R2, FE upload thẳng lên R2 bằng link có hạn do backend cấp |
 | Spec nghiệp vụ | `docs/agent/business-spec/SYSTEM-001/` (v1.19) — UC-V01..V07, BR-V01..V15 (BR-V12, BR-V13 thêm 2026-11-22; BR-V14 thêm 2026-12-22; BR-V15 thêm 2026-12-25), BC-V01..V07 (BC-V05 sửa 2026-11-14 — trận ngoài hệ thống; BC-V04 sửa 2026-11-22), BC-U02, Business_Rules §2.6, §5.1/§5.4, AC-V01..V08 |
-| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-09 · v1.0 (baseline) · hiện tại **v8.2** (developer · 2026-12-26) — lịch sử thay đổi: `CHANGELOG.md` |
+| Tác giả / Ngày / Phiên bản | solution-architect · 2026-11-09 · v1.0 (baseline) · hiện tại **v9.0** (solution-architect · 2026-12-28) — lịch sử thay đổi: `CHANGELOG.md` |
 
 ## 1. Tổng quan
 
@@ -125,7 +125,7 @@ Backend không chặn gửi lặp (chưa hỗ trợ `Idempotency-Key`) → FE kh
 ### 2.2. Danh sách / tìm địa điểm — `GET /api/v1/venues`
 
 **Dùng khi:** màn danh sách / tìm địa điểm; gợi ý địa điểm gần khi chọn sân cho kèo (AC-V01, AC-V06, BC-V04). Chỉ trả địa điểm `ACTIVE` (BR-V13). Màn quản trị xem mọi địa điểm (kể cả `INACTIVE`) dùng 2.14.
-**Ai gọi được:** mọi user đã đăng nhập; kết quả chỉ có địa điểm `ACTIVE` (BR-V13).
+**Ai gọi được:** người dùng thường đã đăng nhập; Admin → `403 AUTH_013`, dùng 2.14 (USER-005). Kết quả chỉ có địa điểm `ACTIVE` (BR-V13).
 
 **Query params**
 
@@ -172,7 +172,7 @@ GET /api/v1/venues?lat=10.78&lng=106.70&radiusKm=3&page=1&pageSize=20
 | HTTP | Mã | Khi nào | FE nên làm gì |
 |---|---|---|---|
 | 400 | `VALIDATION_ERROR` | Tham số sai miền giá trị; chỉ gửi một trong `lat`/`lng` (`field` = `lat`); gửi `radiusKm` mà thiếu toạ độ (`field` = `radiusKm`) | Sửa bộ lọc; luôn gửi `lat` và `lng` cùng nhau |
-| 400 | `VENUE_018` | `status` = `INACTIVE` hoặc `ALL`, kể cả khi người gọi là Admin (v6.0, BR-V13) | Lỗi FE — bỏ `status` (hoặc gửi `ACTIVE`); màn quản trị dùng 2.14 |
+| 400 | `VENUE_018` | `status` = `INACTIVE` hoặc `ALL` (v6.0, BR-V13) | Lỗi FE — bỏ `status` (hoặc gửi `ACTIVE`); màn quản trị dùng 2.14 |
 
 ---
 

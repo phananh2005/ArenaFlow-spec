@@ -9,7 +9,7 @@
 | Quy ước áp dụng | `api-convention.md` (envelope, định dạng lỗi, kiểu dữ liệu) |
 | Spec nghiệp vụ | `docs/agent/business-spec/USER-004/` (v1.0 — UC-U06, UC-U07, UC-T09, UC-T10; BR-U18..U22, BR-T22, BR-T23) |
 | Phụ thuộc | [`USER-001/API_Spec.md`](../USER-001/API_Spec.md) v6.0 — hồ sơ, đội |
-| Tác giả / Ngày / Phiên bản | solution-architect · 2026-12-25 · v1.0 (baseline) · hiện tại **v1.2** (developer · 2026-12-26) — lịch sử thay đổi: `CHANGELOG.md` |
+| Tác giả / Ngày / Phiên bản | solution-architect · 2026-12-25 · v1.0 (baseline) · hiện tại **v2.0** (solution-architect · 2026-12-28) — lịch sử thay đổi: `CHANGELOG.md` |
 
 ## 1. Tổng quan
 
@@ -152,7 +152,7 @@ Không đổi ảnh hiện tại; gọi lại an toàn trong giới hạn bên d
 ### 2.4. Xin link upload ảnh đội — `POST /api/v1/teams/{teamId}/avatar-upload-signatures`
 
 **Dùng khi:** đội trưởng chọn xong file ảnh đội (UC-T09).
-**Ai gọi được:** đội trưởng của đội đang `ACTIVE`. Admin không phải đội trưởng → `TEAM_002`.
+**Ai gọi được:** đội trưởng của đội đang `ACTIVE`. Admin → `403 AUTH_013` (USER-005).
 
 **Path params:** `teamId` (UUID, bắt buộc).
 
