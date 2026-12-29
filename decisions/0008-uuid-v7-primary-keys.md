@@ -5,7 +5,7 @@
 | **Trạng thái** | Accepted |
 | **Ngày** | 2026-11-06 |
 | **Người quyết định** | Chủ repo (chốt backlog 2026-11-06) · developer (đề xuất cách thực hiện) |
-| **Liên quan** | `docs/database/schema-design.md` (ID: UUID v7 sinh ở Java) · `docs/agent/convention-backend.md` (ví dụ entity) · `docs/agent/design/USER-001/API_Spec.md` §1 · `docs/agent/design/MATCH-001/Component_Class_Design.md` §5.2 (`insertAll`) · [ADR-0020](0020-migration-split-dml-ddl.md) (seed id cố định trong `V1_1__seed_sport.sql`) |
+| **Liên quan** | `docs/database/schema-design.md` (ID: UUID v7 sinh ở Java) · `docs/agent/convention-backend.md` (ví dụ entity) · `docs/agent/design/USER-001/API_Spec.md` §1 · `docs/agent/design/MATCH-001/Component_Class_Design.md` §5.2 (`insertAll`) · [ADR-0020](0020-migration-split-dml-ddl.md) (seed id cố định trong `V1.1__seed_sport.sql`) |
 | **Sửa đổi** | 2026-11-09 — câu INSERT gom lô viết tay (không qua Hibernate) dùng `uuidv7()` của PostgreSQL ≥ 18 · 2026-12-21 — file seed dùng id cố định (mục `Sửa đổi 2026-12-21` cuối file) |
 
 ## Bối cảnh (Context)
@@ -54,5 +54,6 @@ Chúng tôi dùng `@UuidGenerator(style = UuidGenerator.Style.VERSION_7)` cho **
 - **Quyết định bổ sung:** dòng do file seed của migration (`V<n>__seed_…`, `Vn_1__seed_…`) thêm vào dùng id cố định ghi thẳng trong file:
   - `V3__seed_administrative_unit.sql`: dạng v7 `00000000-0000-7000-8000-…`.
   - `V1_1__seed_sport.sql`: `b7255c7e-6488-4b2d-ab0b-bda98d2a387f` (UUID v4), bằng id của dòng `Bóng đá` đã có trên DB dev trước khi dựng lại.
+  - Tên trên là tên lịch sử; file seed môn thể thao hiện là `V1.1__seed_sport.sql` theo mục Sửa đổi 2026-12-28 của ADR-0020.
 - Id do ứng dụng tạo vẫn là UUID v7: `@UuidGenerator(style = VERSION_7)` và `uuidv7()` của Sửa đổi 2026-11-09. `EntityIdGenerationTest` không đổi.
 - **Hệ quả:** cột `uuid` có thêm id v4 của seed. Không ảnh hưởng logic: §Quyết định đã ghi không có logic nào phụ thuộc version của id.

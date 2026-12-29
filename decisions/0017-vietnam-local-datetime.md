@@ -79,5 +79,5 @@ Chúng tôi sẽ:
 **Bối cảnh.** Tech-debt #17: V1 seed `sport` không truyền `id` nên DB trống không chạy được Flyway từ V1; V5 trộn lệnh `UPDATE` backfill với DDL. [ADR-0020](0020-migration-split-dml-ddl.md) (`Accepted` 2026-12-21) tách DML và DDL ra file riêng và dựng lại DB dev.
 
 **Thay đổi hiệu lực** (thân ADR này giữ nguyên, đọc theo các điểm dưới):
-- **Quyết định 5** "giữ V1–V5" và **phương án đã loại** "Sửa V1–V5" có ngoại lệ một lần: V1 viết lại thành `V1_0__initial_schema.sql` → `V1_1__seed_sport.sql`; V5 viết lại thành `V5_0__venue_management.sql` → `V5_1__backfill_venue.sql` → `V5_2__venue_management_constraints.sql`. Schema cuối không đổi.
+- **Quyết định 5** "giữ V1–V5" và **phương án đã loại** "Sửa V1–V5" có ngoại lệ một lần: V1 viết lại thành `V1_0__initial_schema.sql` → `V1_1__seed_sport.sql`; V5 viết lại thành `V5_0__venue_management.sql` → `V5_1__backfill_venue.sql` → `V5_2__venue_management_constraints.sql`. Schema cuối không đổi. Đây là tên ở thời điểm tách; tên hiện hành xem mục Sửa đổi 2026-12-28 của ADR-0020.
 - Migration mới vẫn không sửa file đã áp. Quyết định 1, 2, 4, 7 không đổi; Quyết định 3, 6 vẫn theo Sửa đổi 2026-11-23.

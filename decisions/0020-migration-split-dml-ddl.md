@@ -6,6 +6,9 @@
 | **Ngày** | 2026-12-20 |
 | **Người quyết định** | Chủ repo (chốt tách DML / DDL và cách dựng lại DB dev, chạy lại Flyway từ V1 — 2026-12-19; chốt quy ước tên `seed_` / `backfill_` và giữ cấu hình Flyway mặc định — 2026-12-20; chốt `Accepted` sau khi Render chạy bản mới — 2026-12-21) · developer (đề xuất) |
 | **Liên quan** | Tech-debt #17 (SYSTEM-002) · [ADR-0017](0017-vietnam-local-datetime.md) (Quyết định 5 "giữ V1–V5", phương án loại "Sửa V1–V5") · [ADR-0008](0008-uuid-v7-primary-keys.md) (id UUID v7; seed id cố định đã có ở `V3__seed_administrative_unit.sql`) · [ADR-0016](0016-user-name-search-fold-tsvector-gin.md) (V12) · `docs/agent/design/SYSTEM-002/Component_Class_Design.md` §7 quy tắc 4 · §5.1 của `docs/agent/design/{VENUE-001,REPUTATION-001,MATCH-001,MATCH-002}/Component_Class_Design.md` · `docs/database/schema-design.md` |
+| **Sửa đổi** | 2026-12-28 — quy ước tên mới và chuyển lịch sử Flyway; quy tắc tách DML/DDL giữ nguyên. Xem mục cuối file. |
+
+> Các bước dựng lại DB bên dưới là lịch sử của đợt tách DML/DDL năm 2026. Đợt đổi tên không dựng lại DB; dùng quy trình ở mục Sửa đổi 2026-12-28.
 
 ## Bối cảnh (Context)
 - Tech-debt #17: V1 có `INSERT INTO sport (name, is_active)` không truyền `id`, trong khi `sport.id` không có DEFAULT. Chạy Flyway từ V1 trên DB trống lỗi `23502` ở V1. Kiểm trên PostgreSQL 18.7 trống, 2026-12-19.
@@ -76,3 +79,54 @@ Chúng tôi sẽ:
 | MERCENARY-001 `Component_Class_Design.md` dòng 437 | — | Tên file `V1__initial_schema.sql` → `V1_0__initial_schema.sql`. Làm sau khi nhánh `feature/MERCENARY-001-batch-limit-rescan` merge |
 | `docs/database/schema-design.md` dòng 11 (Conventions, mục ID) | — | Bỏ "đang `Proposed`"; ngoại lệ (2) trỏ sang "ADR-0008 Sửa đổi `<ngày>`" như ngoại lệ (1); thêm một mục vào dòng "Cập nhật" (dòng 5) |
 | `convention-backend.md` | — | Thêm §5.2 (quy tắc 1–3) và một dòng Checklist, ở nhánh `chore/agent-framework-…` |
+
+## Sửa đổi 2026-12-28 — Phân biệt tên file seed/backfill và cấu trúc
+
+**Quy ước hiện hành (quyết định 2, 3, 5):** Flyway dùng `spring.flyway.sql-migration-separator=_`. Số phiên bản con dùng dấu chấm, không dùng gạch dưới. Sau số phiên bản, file DDL có **một** gạch dưới và mô tả bắt đầu bằng chữ thường, không dùng tiền tố `seed_` hoặc `backfill_`; file DML có **hai** gạch dưới và bắt buộc dùng một trong hai tiền tố đó. `MigrationDmlDdlSeparationTest` kiểm cả hai dạng tên, việc tách loại lệnh và quy tắc đầu cụm `.0`. Không bật `outOfOrder` hay `group`.
+
+| Loại | Ví dụ |
+|---|---|
+| DDL độc lập | `V17_admin_credential.sql` |
+| DDL đầu cụm → backfill → DDL cuối cụm | `V5.0_venue_management.sql` → `V5.1__backfill_venue.sql` → `V5.2_venue_management_constraints.sql` |
+| Seed độc lập | `V3__seed_administrative_unit.sql` |
+
+File cuối cụm không bắt buộc. Chèn backfill trước `.2` khi `.2` chưa áp ở bất kỳ DB nào dùng bản này: ví dụ `V5.1.1__backfill_venue_fix.sql`. Flyway vẫn so phiên bản theo số. `convention-backend.md` §5.2 được đồng bộ ở nhánh framework riêng.
+
+**Phạm vi:** 25/26 file đổi tên, V3 giữ tên. Không sửa byte SQL nào, kể cả chú thích còn ghi tên cũ. Không đổi version, checksum, schema hay dữ liệu nghiệp vụ. Flyway tách tên ở gạch dưới đầu tiên, nên mô tả của 6 file DML (kể cả V3) có thêm một dấu cách đầu. Tên `script` đã lưu trong DB cũ không cần đổi. DB trống áp đủ 26 file từ `1.0` tới `17` theo thứ tự cũ, không cần sửa lịch sử. Máy đã build bản cũ phải chạy `./mvnw -Duser.timezone=Asia/Ho_Chi_Minh clean` trước khi build lại để không nạp cả hai bộ file.
+
+### Chuyển lịch sử Flyway cho DB đã áp tên cũ
+
+1. Chốt cửa sổ chuyển bản; chuẩn bị bản build sạch và bản hoàn tác. Với Render và DB Neon, chỉ thực hiện khi chủ repo yêu cầu; xác nhận đúng DB/schema, sao lưu có thể khôi phục, và không để tiến trình Flyway khác chạy trong lúc sửa. Không dựng lại DB và không tắt `validate`.
+2. Trên đúng schema đang dùng, chạy `SELECT version, description, type, script, checksum, success FROM flyway_schema_history ORDER BY installed_rank;` và lưu kết quả trước khi sửa. Xác nhận 6 dòng đúng là migration SQL đã chạy thành công, khớp mô tả bên dưới và checksum không lệch với bản trước đổi tên. Nếu thiếu dòng, có trạng thái bất thường hoặc lịch sử có cả tên mới lẫn cũ ngoài dự kiến, dừng để đối chiếu, không chạy `repair` rộng. Nếu đã chuyển đủ 6 dòng và bản mới validate được thì bỏ qua bước cập nhật.
+3. Chạy SQL dưới đây trong một transaction riêng (`BEGIN` rồi `UPDATE`). Chỉ `COMMIT` nếu `UPDATE 6` và đối chiếu lại xác nhận chỉ 6 mô tả thay đổi; nếu không thì `ROLLBACK`.
+
+```sql
+UPDATE flyway_schema_history
+SET description = ' ' || description
+WHERE (version, description) IN (
+    ('1.1', 'seed sport'),
+    ('3',   'seed administrative unit'),
+    ('5.1', 'backfill venue'),
+    ('7.1', 'backfill cost custom item order'),
+    ('8.1', 'backfill match venue option order'),
+    ('9.1', 'backfill report status')
+) AND type = 'SQL' AND success;
+```
+
+4. Triển khai hoặc khởi động bản mới ngay trong cùng đợt. Kiểm tra Flyway, log khởi động và health check. Flyway không chạy lại migration đã áp; migration chưa áp (ví dụ V17 trên DB còn ở V16) vẫn chạy bình thường. Bản cũ sẽ không qua validate với lịch sử mới nếu phải khởi động lại.
+5. **Hoàn tác riêng việc đổi tên:** dừng bản mới; kiểm lịch sử và chọn bản dùng tên cũ tương thích với mọi migration đã áp. Chỉ trên DB vừa chuyển từ tên cũ, khôi phục 6 mô tả (không dùng cho DB dựng mới). Mở transaction, chạy câu dưới, đối chiếu 6 dòng với bản sao trước bước 3 rồi commit và khởi động bản cũ. Câu này không hoàn tác schema hay migration mới đã áp. Nếu chưa có bản cũ tương thích với schema, không khởi động bản đó chỉ vì SQL đã chạy thành công.
+
+```sql
+UPDATE flyway_schema_history
+SET description = ltrim(description)
+WHERE (version, description) IN (
+    ('1.1', ' seed sport'),
+    ('3',   ' seed administrative unit'),
+    ('5.1', ' backfill venue'),
+    ('7.1', ' backfill cost custom item order'),
+    ('8.1', ' backfill match venue option order'),
+    ('9.1', ' backfill report status')
+) AND type = 'SQL' AND success;
+```
+
+**Kiểm chứng trên PostgreSQL local:** bản mới ban đầu báo lệch đúng 6 mô tả, sửa mô tả cho kết quả lịch sử giống `Flyway.repair()` (Flyway 11.14.1), validate thành công và chạy thêm 0 migration trên DB đã tới V17. Hoàn tác trả lịch sử về bản đầu và bản cũ validate thành công. Đã thử DB trống và hai DB test local; chưa áp các bước này lên DB Neon hoặc Render.
